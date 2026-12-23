@@ -1,0 +1,38 @@
+[project]
+name = "taskfactory"
+version = "0.1.0"
+description = "Automated factory of Harbor feature-development tasks from a pinned open-source repository"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { file = "LICENSE" }
+# The factory itself uses only the standard library. Harbor is needed for the
+# official nop/oracle validation matrix.
+dependencies = []
+
+[project.optional-dependencies]
+harbor = ["harbor==0.25.*"]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+taskfactory = "taskfactory.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["taskfactory*"]
+
+[tool.setuptools.package-data]
+taskfactory = ["templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+extend-exclude = ["tasks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E741"]

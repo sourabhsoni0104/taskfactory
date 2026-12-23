@@ -1,0 +1,353 @@
+{
+  "task_id": "click-byte-size",
+  "p2p_skipped_on_this_host": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+  ],
+  "nop": {
+    "reward": 0.0,
+    "f2p_passed": 0,
+    "f2p_total": 14,
+    "p2p_failing": [],
+    "p2p_total": 2435,
+    "seconds": 5.5
+  },
+  "oracle": {
+    "reward": 1.0,
+    "f2p_passed": 14,
+    "f2p_total": 14,
+    "p2p_failing": [],
+    "p2p_total": 2435,
+    "seconds": 5.2
+  },
+  "mutation": {
+    "generated": 68,
+    "evaluated": 40,
+    "killed": 37,
+    "score": 0.925,
+    "baseline_ok": {
+      "src/click/types.py": true
+    },
+    "mutants": [
+      {
+        "file": "src/click/types.py",
+        "line": 1528,
+        "op": "binop",
+        "detail": "Mult->FloorDiv",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "boolop",
+        "detail": "and<->or",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "cmp",
+        "detail": "In->NotIn",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1455,
+        "op": "const",
+        "detail": "str 'G' changed",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1525,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1485,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1485,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1475,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1499,
+        "op": "boolop",
+        "detail": "and<->or",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1518,
+        "op": "cmp",
+        "detail": "Is->IsNot",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1457,
+        "op": "const",
+        "detail": "5->6",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1496,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1474,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "10 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1530,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1456,
+        "op": "const",
+        "detail": "str 'T' changed",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1499,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1514,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1477,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1534,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1459,
+        "op": "const",
+        "detail": "7->8",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1519,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1518,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1455,
+        "op": "const",
+        "detail": "3->4",
+        "killed": true,
+        "reason": "2 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1445,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1512,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1448,
+        "op": "const",
+        "detail": "str '^(?P<number>\\\\d+(?:\\\\.' changed",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1447,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1477,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1525,
+        "op": "const",
+        "detail": "1024->1025",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1460,
+        "op": "const",
+        "detail": "8->9",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1528,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1454,
+        "op": "const",
+        "detail": "str 'M' changed",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1498,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1458,
+        "op": "const",
+        "detail": "str 'E' changed",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1478,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1534,
+        "op": "const",
+        "detail": "str 'SIZE' changed",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1515,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1514,
+        "op": "const",
+        "detail": "str 'I' changed",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      }
+    ]
+  }
+}

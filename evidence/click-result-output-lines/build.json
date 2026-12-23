@@ -1,0 +1,330 @@
+{
+  "task_id": "click-result-output-lines",
+  "archetype": "testing_api",
+  "idea": {
+    "title": "Add Result.output_lines property for structured output parsing",
+    "slug": "result-output-lines",
+    "summary": "Adds a new read-only property `output_lines` to `Result` that returns the mixed terminal output as a list of strings, one per line. This allows users to assert on specific lines of output without manually splitting `result.output`.",
+    "motivation": "When testing CLIs that produce multi-line output, users often need to check specific lines (e.g., 'line 2 should be the table header'). Currently, they must do `result.output.splitlines()`, but `output_lines` provides a cleaner, more discoverable API.",
+    "kind": "new-feature",
+    "public_api": [
+      "@property\ndef output_lines(self) -> list[str]"
+    ],
+    "new_identifiers": [
+      "Result.output_lines"
+    ],
+    "rules": [
+      "1. `output_lines` returns a list of strings, where each string is a line from `self.output`.",
+      "2. Lines are split using `str.splitlines()` semantics: it handles `\\n`, `\\r\\n`, and `\\r` as line endings.",
+      "3. Trailing empty lines are preserved if present in the output (i.e., `\"a\\n\\n\"` becomes `[\"a\", \"\"]`).",
+      "4. If `self.output` is an empty string, `output_lines` returns an empty list `[]`.",
+      "5. The property is computed on access, not cached, to reflect any future mutations (though `Result` is immutable in practice, this matches the behavior of `output`, `stdout`, and `stderr` properties).",
+      "6. The returned list is a new list each time the property is accessed.",
+      "7. No normalization of whitespace is performed; lines are returned exactly as they appear in the mixed output stream.",
+      "8. This property does not affect `stdout_lines` or `stderr_lines` (which do not exist and are not proposed)."
+    ],
+    "error_messages": [],
+    "examples": [
+      "```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\ndef cli():\n    click.echo(\"Line 1\")\n    click.echo(\"Line 2\")\n    click.echo(\"\")  # empty line\n\nresult = CliRunner().invoke(cli, [])\nassert result.output_lines == [\"Line 1\", \"Line 2\", \"\"]\n```\n```python\n@click.command()\ndef cli():\n    click.echo(\"No trailing newline\", nl=False)\n\nresult = CliRunner().invoke(cli, [])\nassert result.output_lines == [\"No trailing newline\"]\n```"
+    ],
+    "symbols_to_modify": [
+      "click.testing.Result"
+    ],
+    "files_to_modify": [
+      "src/click/testing.py"
+    ],
+    "difficulty": "easy",
+    "archetype": "testing_api"
+  },
+  "test_path": "tests/test_feature_result_output_lines.py",
+  "stats": {
+    "repair_rounds": 1,
+    "examples": {
+      "examples": 0,
+      "executed": 0,
+      "corrected": 0
+    },
+    "local_fail_to_pass": 14,
+    "local_pass_to_pass": 2434,
+    "oracle_repeats": 3,
+    "base_counts": {
+      "passed": 2433,
+      "xfailed": 1,
+      "failed": 14,
+      "skipped": 25
+    },
+    "oracle_counts": {
+      "passed": 2447,
+      "xfailed": 1,
+      "skipped": 25
+    },
+    "base_suite_seconds": 4.8,
+    "docker": {
+      "image": "taskfactory/click-env:cf19179e8e2f",
+      "fail_to_pass": 14,
+      "pass_to_pass": 2435,
+      "f2p_only_local": [],
+      "f2p_only_docker": [],
+      "p2p_only_local": 0,
+      "p2p_only_docker": 1,
+      "base_counts": {
+        "passed": 2434,
+        "xfailed": 1,
+        "failed": 14,
+        "skipped": 24
+      },
+      "oracle_counts": {
+        "passed": 2448,
+        "xfailed": 1,
+        "skipped": 24
+      }
+    },
+    "sim_nop_reward": 0.0,
+    "sim_oracle_reward": 1.0,
+    "fail_to_pass": 14,
+    "pass_to_pass": 2435,
+    "new_tests_passing_at_base": 0,
+    "build_seconds": 594.9
+  },
+  "mutation": {
+    "generated": 3,
+    "evaluated": 3,
+    "killed": 3,
+    "score": 1.0,
+    "baseline_ok": {
+      "src/click/testing.py": true
+    },
+    "mutants": [
+      {
+        "file": "src/click/testing.py",
+        "line": 321,
+        "op": "boolop",
+        "detail": "and<->or",
+        "killed": true,
+        "reason": "10 feature tests failed"
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 321,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "13 feature tests failed"
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 322,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "12 feature tests failed"
+      }
+    ]
+  },
+  "audit": {
+    "deterministic": {
+      "issues": [],
+      "checked_literals": 10,
+      "unexplained_literals": [],
+      "max_copied_solution_lines": 0
+    },
+    "review": {
+      "hidden_requirements": [],
+      "ambiguities": [],
+      "realism": 5,
+      "clarity": 5,
+      "is_bug_fix": false,
+      "summary": "The task is clear, complete, and realistic. No hidden requirements or ambiguities are detected. The feature is a straightforward addition of a read\u2011only property that returns a freshly split list of lines from Result.output, matching the behaviour expected by the tests."
+    }
+  },
+  "examples": {
+    "examples": 0,
+    "executed": 0,
+    "corrected": 0,
+    "skipped": [],
+    "changes": []
+  },
+  "events": [
+    {
+      "t": 1795999323.3,
+      "stage": "start",
+      "archetype": "testing_api",
+      "title": "Add Result.output_lines property for structured output parsing"
+    },
+    {
+      "t": 1795999324.5,
+      "stage": "instruction",
+      "chars": 2767
+    },
+    {
+      "t": 1795999560.4,
+      "stage": "implemented",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "patch_lines": 23
+    },
+    {
+      "t": 1795999562.4,
+      "stage": "tests-written",
+      "tests": 14
+    },
+    {
+      "t": 1795999568.5,
+      "stage": "evaluate",
+      "round": 0,
+      "f2p": 11,
+      "new": 14,
+      "problems": 1
+    },
+    {
+      "t": 1795999625.5,
+      "stage": "repair-edit-error",
+      "round": 1,
+      "error": "no edit blocks found in the answer"
+    },
+    {
+      "t": 1795999687.8,
+      "stage": "repair",
+      "round": 1,
+      "touched": [
+        "tests/test_feature_result_output_lines.py"
+      ],
+      "diagnosis": "The implementation is correct per the statement. The three test failures are all test bugs: (1) `click.echo(\"a\\n\\n\")` emits `\"a\\n\\n\\n\"` (the string's two newlines plus echo's own), so `splitlines()` yields `[\"a\", \"\", \"\"]`, not `[\"a\", \"\"]`; the test's expected value is wrong. (2) `Result.output` is a read-only property with no setter, so the test cannot mutate it to verify non-caching; the statemen"
+    },
+    {
+      "t": 1795999693.8,
+      "stage": "evaluate",
+      "round": 1,
+      "f2p": 14,
+      "new": 14,
+      "problems": 0
+    },
+    {
+      "t": 1795999700.4,
+      "stage": "mutation",
+      "round": 0,
+      "score": 1.0,
+      "killed": 3,
+      "evaluated": 3
+    },
+    {
+      "t": 1795999700.4,
+      "stage": "examples-verified",
+      "examples": 0,
+      "executed": 0,
+      "corrected": 0
+    },
+    {
+      "t": 1795999701.1,
+      "stage": "audit",
+      "round": 0,
+      "deterministic": 2,
+      "hidden": 0,
+      "realism": 5,
+      "clarity": 5
+    },
+    {
+      "t": 1795999743.6,
+      "stage": "repair-edit-error",
+      "round": 200,
+      "error": "unterminated WHOLE block for INSTRUCTION.md"
+    },
+    {
+      "t": 1795999871.7,
+      "stage": "repair",
+      "round": 200,
+      "touched": [
+        "INSTRUCTION.md"
+      ],
+      "diagnosis": "The previous attempt tried to rewrite INSTRUCTION.md using a WHOLE block but the closing `>>>>>>> WHOLE` marker was missing, so the block was unterminated. I'll re-issue the same intended edit with a properly terminated WHOLE block. The task statement needs to explicitly mention the exact test strings `'  leading spaces'` and `'trailing spaces  '` so the tests are grounded in the spec. I will not "
+    },
+    {
+      "t": 1795999877.7,
+      "stage": "evaluate",
+      "round": 0,
+      "f2p": 14,
+      "new": 14,
+      "problems": 0
+    },
+    {
+      "t": 1795999878.4,
+      "stage": "audit",
+      "round": 1,
+      "deterministic": 0,
+      "hidden": 0,
+      "realism": 5,
+      "clarity": 5
+    },
+    {
+      "t": 1795999918.2,
+      "stage": "final-validation",
+      "f2p": 14,
+      "p2p": 2435,
+      "nop": 0.0,
+      "oracle": 1.0
+    }
+  ],
+  "fail_to_pass": [
+    "tests/test_feature_result_output_lines.py::test_output_lines_does_not_affect_other_attributes",
+    "tests/test_feature_result_output_lines.py::test_output_lines_empty_string_returns_empty_list",
+    "tests/test_feature_result_output_lines.py::test_output_lines_example_one",
+    "tests/test_feature_result_output_lines.py::test_output_lines_example_two",
+    "tests/test_feature_result_output_lines.py::test_output_lines_multiple_lines_with_mixed_separators",
+    "tests/test_feature_result_output_lines.py::test_output_lines_mutation_does_not_affect_subsequent_access",
+    "tests/test_feature_result_output_lines.py::test_output_lines_new_list_instance_each_access",
+    "tests/test_feature_result_output_lines.py::test_output_lines_no_whitespace_normalization",
+    "tests/test_feature_result_output_lines.py::test_output_lines_not_cached",
+    "tests/test_feature_result_output_lines.py::test_output_lines_property_is_read_only",
+    "tests/test_feature_result_output_lines.py::test_output_lines_returns_list_of_str",
+    "tests/test_feature_result_output_lines.py::test_output_lines_single_line_no_newline",
+    "tests/test_feature_result_output_lines.py::test_output_lines_splitlines_semantics",
+    "tests/test_feature_result_output_lines.py::test_output_lines_trailing_empty_lines_preserved"
+  ],
+  "base_new_tests_passing": [],
+  "harbor": {
+    "status": "pass",
+    "lint": {
+      "status": "pass",
+      "findings": []
+    },
+    "agents": {
+      "nop": {
+        "command": ".venv/bin/harbor run -p tasks/click-result-output-lines -a nop -k 1 -o evidence/harbor-jobs/click-result-output-lines/nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "expected": 0.0,
+        "pass": true,
+        "seconds": 38.8,
+        "trials": [
+          {
+            "trial_dir": "evidence/harbor-jobs/click-result-output-lines/nop/2026-11-30__06-21-59/click-result-output-lines__mnDnAed",
+            "rewards": {
+              "reward": 0.0
+            },
+            "exception": null
+          }
+        ],
+        "log": "evidence/harbor-jobs/click-result-output-lines/nop/harbor-cli.log"
+      },
+      "oracle": {
+        "command": ".venv/bin/harbor run -p tasks/click-result-output-lines -a oracle -k 1 -o evidence/harbor-jobs/click-result-output-lines/oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "expected": 1.0,
+        "pass": true,
+        "seconds": 37.5,
+        "trials": [
+          {
+            "trial_dir": "evidence/harbor-jobs/click-result-output-lines/oracle/2026-11-30__06-22-38/click-result-output-lines__KcgLCU3",
+            "rewards": {
+              "reward": 1.0
+            },
+            "exception": null
+          }
+        ],
+        "log": "evidence/harbor-jobs/click-result-output-lines/oracle/harbor-cli.log"
+      }
+    }
+  }
+}

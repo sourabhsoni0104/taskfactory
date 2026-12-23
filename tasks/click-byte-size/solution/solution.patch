@@ -1,0 +1,121 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..3c859c6 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -142,3 +142,4 @@ def __getattr__(name: str) -> object:
+         return _get_text_stream
+ 
+     raise AttributeError(name)
++from .types import ByteSize as ByteSize
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..ad95f7b 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -18,6 +18,7 @@ from .exceptions import BadParameter
+ from .utils import _LazyFile
+ from .utils import _safecall
+ from .utils import format_filename
++import re
+ 
+ if t.TYPE_CHECKING:
+     import typing_extensions as te
+@@ -1435,3 +1436,99 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++class ByteSize(ParamType[int, str]):
++    """Parse human‑readable byte size strings into an integer number of bytes.
++
++    Supports optional decimal numbers and unit suffixes.  If the value is
++    already an ``int`` it is returned unchanged.
++    """
++    name = "byte-size"
++
++    _regex = re.compile(
++        r"^(?P<number>\d+(?:\.\d+)?)(?P<unit>[bBkKmMgGtTpPeEzZyY]?i?[bB]?)?$",
++        re.IGNORECASE,
++    )
++    _unit_exponents = {
++        "": 0,
++        "K": 1,
++        "M": 2,
++        "G": 3,
++        "T": 4,
++        "P": 5,
++        "E": 6,
++        "Z": 7,
++        "Y": 8,
++    }
++
++    def convert(
++        self,
++        value: t.Any,
++        param: Parameter | None = None,
++        ctx: Context | None = None,
++    ) -> int:
++        """Convert ``value`` to an integer number of bytes.
++
++        * ``int`` values are returned unchanged.
++        * ``str`` values are parsed according to the specification.
++        """
++        if isinstance(value, int):
++            return value
++
++        if not isinstance(value, str):
++            self.fail(
++                _("'{}' is not a valid byte size".format(value)),
++                param=param,
++                ctx=ctx,
++            )
++
++        m = self._regex.fullmatch(value.strip())
++        if not m:
++            self.fail(
++                _("'{}' is not a valid byte size".format(value)),
++                param=param,
++                ctx=ctx,
++            )
++
++        # Use Decimal for exact arithmetic, avoiding float precision loss.
++        from decimal import Decimal, getcontext, ROUND_FLOOR
++
++        # Ensure enough precision for very large numbers (e.g., YB).
++        getcontext().prec = 50
++
++        number_str = m.group("number")
++        raw_unit = m.group("unit") or ""
++
++        # Normalise unit for processing
++        unit = raw_unit.upper()
++
++        # Determine if the unit indicates binary (base‑2) scaling.
++        # Binary scaling applies when:
++        #   * the unit contains an 'I' (e.g., KiB, Ki)
++        #   * OR the unit does NOT end with a 'B' (e.g., "k", "M")
++        # Decimal scaling applies when the unit ends with 'B' and has no 'I'.
++        binary = ("I" in unit) or (not unit.endswith("B"))
++
++        # Strip trailing 'B' and optional 'I' to obtain the base prefix (K, M, …)
++        if unit.endswith("B"):
++            unit = unit[:-1]
++        if unit.endswith("I"):
++            unit = unit[:-1]
++
++        exponent = self._unit_exponents.get(unit, None)
++        if exponent is None:
++            self.fail(
++                _("'{}' is not a valid byte size".format(value)),
++                param=param,
++                ctx=ctx,
++            )
++
++        factor = (1024 if binary else 1000) ** exponent
++
++        # Perform the multiplication with Decimal and round down (floor).
++        result = (Decimal(number_str) * Decimal(factor)).to_integral_value(rounding=ROUND_FLOOR)
++
++        return int(result)
++
++    def get_metavar(self, param: Parameter | None = None, ctx: Context | None = None) -> str | None:
++        """Return the metavar used in help messages."""
++        return "SIZE"

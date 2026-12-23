@@ -1,0 +1,164 @@
+{
+  "produced": [],
+  "failures": [
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-command-constraints",
+      "title": "Command-level declarative constraints",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 7264+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 7264+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 7264+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-fallback-command",
+      "title": "Fallback command for unknown subcommands",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 5423+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 5423+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 5423+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-advanced-options-section",
+      "title": "Advanced Options Section",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-parameter-when",
+      "title": "Parameter-level conditional activation",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 8599+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 8599+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 8599+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-command-name-normalization",
+      "title": "Built-in command name normalization presets",
+      "stage": "build",
+      "error": "repair round 1: edits could not be applied"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-structured-examples-section",
+      "title": "Structured Examples Section",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 8131+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 8131+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 8131+2600 tokens > limit 7600"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-default-subcommand",
+      "title": "Default subcommand for groups",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 7108+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 7108+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 7108+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-required-with-groups",
+      "title": "All-or-none parameter groups via required_with",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 8912+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 8912+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 8912+2600 tokens > limit 7600"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-help-section-order",
+      "title": "Custom help section ordering",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 9754+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 9754+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 9754+2600 tokens > limit 7600"
+    }
+  ],
+  "llm_usage": {
+    "calls": 36,
+    "cached": 0,
+    "prompt_tokens": 157427,
+    "completion_tokens": 123919,
+    "by_model": {
+      "nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 36,
+        "cached": 0,
+        "prompt_tokens": 157427,
+        "completion_tokens": 123919
+      }
+    },
+    "by_role": {
+      "ideate": 6,
+      "spec": 9,
+      "code": 12,
+      "tests": 6,
+      "repair": 3
+    }
+  },
+  "workers": 3,
+  "providers": {
+    "openrouter": {
+      "ideate": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "spec": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "code": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "tests": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "repair": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "audit": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ]
+    },
+    "groq": {
+      "ideate": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "spec": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b"
+      ],
+      "code": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b"
+      ],
+      "tests": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "repair": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b"
+      ],
+      "audit": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b"
+      ]
+    }
+  },
+  "seconds": 1251.8,
+  "base_suite": {
+    "repo": "pallets/click",
+    "base_ref": "8.5.1",
+    "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "counts": {
+      "passed": 2433,
+      "xfailed": 1,
+      "skipped": 25
+    },
+    "failing": [],
+    "collect_errors": [],
+    "seconds": 5.3,
+    "ok": true
+  }
+}

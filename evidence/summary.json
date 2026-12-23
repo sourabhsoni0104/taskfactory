@@ -1,0 +1,165 @@
+{
+  "repo": "pallets/click",
+  "base_ref": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "tasks": [
+    {
+      "task_id": "click-byte-size",
+      "title": "ByteSize parameter type",
+      "archetype": "param_type",
+      "fail_to_pass": 14,
+      "pass_to_pass": 2435,
+      "solution_added_lines": 98,
+      "mutation_score": 0.925,
+      "mutants": "37/40",
+      "harbor_nop": 0.0,
+      "harbor_oracle": 1.0,
+      "harbor_status": "pass",
+      "repair_rounds": 2,
+      "strengthen_rounds": 0,
+      "build_seconds": 689.0,
+      "realism": 5,
+      "clarity": 4
+    },
+    {
+      "task_id": "click-result-output-lines",
+      "title": "Add Result.output_lines property for structured output parsing",
+      "archetype": "testing_api",
+      "fail_to_pass": 14,
+      "pass_to_pass": 2435,
+      "solution_added_lines": 12,
+      "mutation_score": 1.0,
+      "mutants": "3/3",
+      "harbor_nop": 0.0,
+      "harbor_oracle": 1.0,
+      "harbor_status": "pass",
+      "repair_rounds": 1,
+      "strengthen_rounds": 0,
+      "build_seconds": 594.9,
+      "realism": 5,
+      "clarity": 5
+    }
+  ],
+  "variation_pairs": [
+    {
+      "a": "click-byte-size",
+      "b": "click-result-output-lines",
+      "jaccard": 0.0
+    }
+  ],
+  "distinct_archetypes": 2,
+  "failures": [
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-parameter-requires-excludes",
+      "title": "Add requires and excludes keywords to Parameter",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-custom-help-headings",
+      "title": "Help sections with custom headings",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-parameter-one-of",
+      "title": "Add `one_of` keyword to `Parameter` for mutually exclusive groups",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: empty completion (finish_reason=length); qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1429. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "testing_api",
+      "task_id": "click-result-assertion-helpers",
+      "title": "Add Result.assert_success and Result.assert_failure helpers",
+      "stage": "build",
+      "error": "did not converge: These acceptance tests FAIL with the reference implementation applied. Decide for each whether the implementation or the test disagrees with the statement and fix it:\nfailing: tests/test_feature_result_assertion_helpers.py::test_assert_success_fails_on_nonzero_exit_code, tests/test_feature_result_assertion_helpers.py::test_assert_success_truncates_long_output\n= FAILURES ===================================\n________________ test_assert_success_fails_on_nonzero_exit_code ________________\ntests/test"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-command-aliases",
+      "title": "Command aliases",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: empty completion (finish_reason=length); qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1068. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-param-requires",
+      "title": "Add requires keyword to Parameter",
+      "stage": "build",
+      "error": "all providers failed: qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 2108. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-unique-prefix-matching",
+      "title": "Unique\u2011prefix command matching",
+      "stage": "build",
+      "error": "all providers failed: qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 2108. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-command-constraints",
+      "title": "Command-level declarative constraints",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 7264+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 7264+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 7264+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-fallback-command",
+      "title": "Fallback command for unknown subcommands",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 5423+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 5423+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 5423+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-advanced-options-section",
+      "title": "Advanced Options Section",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-parameter-when",
+      "title": "Parameter-level conditional activation",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 8599+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 8599+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 8599+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-command-name-normalization",
+      "title": "Built-in command name normalization presets",
+      "stage": "build",
+      "error": "repair round 1: edits could not be applied"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-structured-examples-section",
+      "title": "Structured Examples Section",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 8131+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 8131+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 8131+2600 tokens > limit 7600"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-default-subcommand",
+      "title": "Default subcommand for groups",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 7108+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 7108+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 7108+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-required-with-groups",
+      "title": "All-or-none parameter groups via required_with",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: empty completion (finish_reason=length); openai/gpt-oss-120b: estimated 8912+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 8912+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 8912+2600 tokens > limit 7600"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-help-section-order",
+      "title": "Custom help section ordering",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 9754+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 9754+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 9754+2600 tokens > limit 7600"
+    }
+  ]
+}

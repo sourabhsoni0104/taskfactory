@@ -1,0 +1,13 @@
+work/
+.cache/
+.env
+__pycache__/
+*.pyc
+evidence/harbor-jobs/
+evidence/factory.log
+.venv/
+.DS_Store
+*.egg-info/
+jobs/
+.pytest_cache/
+.ruff_cache/

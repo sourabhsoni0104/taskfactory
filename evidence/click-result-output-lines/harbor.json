@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "lint": {
+    "status": "pass",
+    "findings": []
+  },
+  "agents": {
+    "nop": {
+      "command": "harbor run -p tasks/click-result-output-lines -a nop -k 1 -o evidence/harbor-jobs/click-result-output-lines/nop --no-delete -y",
+      "exit_code": 0,
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "seconds": 138.8,
+      "trials": [
+        {
+          "trial_dir": "evidence/harbor-jobs/click-result-output-lines/nop/2026-12-23__12-08-51/click-result-output-lines__MMEGwCj",
+          "rewards": {
+            "reward": 0.0
+          },
+          "exception": null
+        }
+      ],
+      "log": "evidence/harbor-jobs/click-result-output-lines/nop/harbor-cli.log"
+    },
+    "oracle": {
+      "command": "harbor run -p tasks/click-result-output-lines -a oracle -k 1 -o evidence/harbor-jobs/click-result-output-lines/oracle --no-delete -y",
+      "exit_code": 0,
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "seconds": 35.6,
+      "trials": [
+        {
+          "trial_dir": "evidence/harbor-jobs/click-result-output-lines/oracle/2026-12-23__12-11-10/click-result-output-lines__L8WsfBe",
+          "rewards": {
+            "reward": 1.0
+          },
+          "exception": null
+        }
+      ],
+      "log": "evidence/harbor-jobs/click-result-output-lines/oracle/harbor-cli.log"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..37a418a 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -309,6 +309,18 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    @property
++    def output_lines(self) -> list[str]:
++        """The terminal output split into lines.
++
++        The list is recomputed on each access and is a new list instance.
++        Empty output results in an empty list. No whitespace is stripped or
++        otherwise altered; the semantics match :meth:`str.splitlines`.
++        """
++        # ``self.output`` is always a string; treat ``None`` as empty for safety.
++        output = self.output or ""
++        return output.splitlines()
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

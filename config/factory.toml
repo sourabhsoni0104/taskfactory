@@ -1,0 +1,111 @@
+# Task-factory configuration. Every value can be overridden from the CLI.
+
+[repo]
+name = "pallets/click"
+url = "https://github.com/pallets/click.git"
+# Release tag 8.5.1. All existing tests pass at this commit
+# (2433 passed / 25 skipped / 1 xfailed on macOS; 2434 / 24 / 1 in the Linux task image).
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+language = "python"
+source_dir = "src/click"
+tests_dir = "tests"
+# Upstream branch used for the "feature must not exist upstream" novelty gate.
+upstream_branch = "origin/main"
+
+[package]
+# Written into every generated task.toml: name = "<org>/<task-id>", authors = [<author>].
+org = "taskfactory"
+author = "taskfactory"
+
+[environment]
+python_image = "python:3.12-slim-bookworm"
+pytest_version = "9.2.0"
+
+[llm]
+# Providers are tried in order; within a provider each role has a model fallback
+# chain. Only providers whose API key is present (environment or .env) are used.
+# All speak the OpenAI-compatible chat-completions protocol.
+providers = ["openrouter", "groq"]
+temperature = 0.4
+request_timeout_sec = 300
+cache_dir = ".cache/llm"
+# Approximate characters per token, used to fit prompts inside per-request limits.
+chars_per_token = 3.2
+
+[llm.max_tokens]          # completion budget per role (reasoning tokens included)
+ideate = 3200
+spec = 2400
+code = 3000
+tests = 3000
+repair = 2600
+audit = 1400
+
+[llm.models.openrouter]
+# OpenRouter free models (key on the free tier: 50 requests/day). NVIDIA Nemotron 3 Ultra, ~30 s per answer.
+base_url = "https://openrouter.ai/api/v1"
+key_env = "OPENROUTER_API_KEY"
+request_token_limit = 32000
+tokens_per_minute = 1000000
+min_interval_sec = 3.5
+ideate = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"]
+spec = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"]
+code = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"]
+tests = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"]
+repair = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"]
+audit = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"]
+
+[llm.models.openrouter.max_tokens]
+ideate = 5000
+spec = 3500
+code = 7000
+tests = 6000
+repair = 6000
+audit = 2000
+
+[llm.models.mistral]
+# Mistral "Experiment" (free) plan: large context, so click's big core.py excerpts fit.
+base_url = "https://api.mistral.ai/v1"
+key_env = "MISTRAL_API_KEY"
+request_token_limit = 30000
+tokens_per_minute = 500000
+min_interval_sec = 1.2
+ideate = ["mistral-medium-latest"]
+spec = ["mistral-medium-latest"]
+code = ["codestral-latest", "mistral-medium-latest"]
+tests = ["mistral-medium-latest", "mistral-small-latest"]
+repair = ["codestral-latest", "mistral-medium-latest"]
+audit = ["mistral-small-latest", "mistral-medium-latest"]
+
+[llm.models.mistral.max_tokens]
+ideate = 4000
+spec = 3000
+code = 6000
+tests = 5000
+repair = 5000
+audit = 1500
+
+[llm.models.groq]
+base_url = "https://api.groq.com/openai/v1"
+key_env = "GROQ_API_KEY"
+# Free tier: 8000 tokens per minute per model, counting prompt + completion of a request.
+request_token_limit = 7600
+tokens_per_minute = 8000
+min_interval_sec = 2.0
+ideate = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+spec = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
+code = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+tests = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+repair = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+audit = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+
+[factory]
+tasks_per_run = 5
+workers = 3                 # slots built in parallel (model calls are latency-bound)
+max_ideas_per_slot = 3
+max_repair_rounds = 5
+min_fail_to_pass = 4
+mutation_min_score = 0.6
+mutation_max_mutants = 40
+oracle_repeats = 3

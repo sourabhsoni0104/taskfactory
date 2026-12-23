@@ -1,0 +1,16 @@
+[
+ "tests/test_feature_result_output_lines.py::test_output_lines_does_not_affect_other_attributes",
+ "tests/test_feature_result_output_lines.py::test_output_lines_empty_string_returns_empty_list",
+ "tests/test_feature_result_output_lines.py::test_output_lines_example_one",
+ "tests/test_feature_result_output_lines.py::test_output_lines_example_two",
+ "tests/test_feature_result_output_lines.py::test_output_lines_multiple_lines_with_mixed_separators",
+ "tests/test_feature_result_output_lines.py::test_output_lines_mutation_does_not_affect_subsequent_access",
+ "tests/test_feature_result_output_lines.py::test_output_lines_new_list_instance_each_access",
+ "tests/test_feature_result_output_lines.py::test_output_lines_no_whitespace_normalization",
+ "tests/test_feature_result_output_lines.py::test_output_lines_not_cached",
+ "tests/test_feature_result_output_lines.py::test_output_lines_property_is_read_only",
+ "tests/test_feature_result_output_lines.py::test_output_lines_returns_list_of_str",
+ "tests/test_feature_result_output_lines.py::test_output_lines_single_line_no_newline",
+ "tests/test_feature_result_output_lines.py::test_output_lines_splitlines_semantics",
+ "tests/test_feature_result_output_lines.py::test_output_lines_trailing_empty_lines_preserved"
+]

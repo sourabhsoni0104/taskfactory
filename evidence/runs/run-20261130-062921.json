@@ -1,0 +1,246 @@
+{
+  "produced": [
+    {
+      "task_id": "click-byte-size",
+      "archetype": "param_type",
+      "title": "ByteSize parameter type",
+      "harbor": "pass",
+      "repair_rounds": 2,
+      "examples": {
+        "examples": 1,
+        "executed": 6,
+        "corrected": 1
+      },
+      "local_fail_to_pass": 14,
+      "local_pass_to_pass": 2434,
+      "oracle_repeats": 3,
+      "base_counts": {
+        "passed": 2433,
+        "xfailed": 1,
+        "failed": 14,
+        "skipped": 25
+      },
+      "oracle_counts": {
+        "passed": 2447,
+        "xfailed": 1,
+        "skipped": 25
+      },
+      "base_suite_seconds": 5.0,
+      "docker": {
+        "image": "taskfactory/click-env:cf19179e8e2f",
+        "fail_to_pass": 14,
+        "pass_to_pass": 2435,
+        "f2p_only_local": [],
+        "f2p_only_docker": [],
+        "p2p_only_local": 0,
+        "p2p_only_docker": 1,
+        "base_counts": {
+          "passed": 2434,
+          "xfailed": 1,
+          "failed": 14,
+          "skipped": 24
+        },
+        "oracle_counts": {
+          "passed": 2448,
+          "xfailed": 1,
+          "skipped": 24
+        }
+      },
+      "sim_nop_reward": 0.0,
+      "sim_oracle_reward": 1.0,
+      "fail_to_pass": 14,
+      "pass_to_pass": 2435,
+      "new_tests_passing_at_base": 0,
+      "build_seconds": 689.0,
+      "mutation_score": 0.925
+    },
+    {
+      "task_id": "click-result-output-lines",
+      "archetype": "testing_api",
+      "title": "Add Result.output_lines property for structured output parsing",
+      "harbor": "pass",
+      "repair_rounds": 1,
+      "examples": {
+        "examples": 0,
+        "executed": 0,
+        "corrected": 0
+      },
+      "local_fail_to_pass": 14,
+      "local_pass_to_pass": 2434,
+      "oracle_repeats": 3,
+      "base_counts": {
+        "passed": 2433,
+        "xfailed": 1,
+        "failed": 14,
+        "skipped": 25
+      },
+      "oracle_counts": {
+        "passed": 2447,
+        "xfailed": 1,
+        "skipped": 25
+      },
+      "base_suite_seconds": 4.8,
+      "docker": {
+        "image": "taskfactory/click-env:cf19179e8e2f",
+        "fail_to_pass": 14,
+        "pass_to_pass": 2435,
+        "f2p_only_local": [],
+        "f2p_only_docker": [],
+        "p2p_only_local": 0,
+        "p2p_only_docker": 1,
+        "base_counts": {
+          "passed": 2434,
+          "xfailed": 1,
+          "failed": 14,
+          "skipped": 24
+        },
+        "oracle_counts": {
+          "passed": 2448,
+          "xfailed": 1,
+          "skipped": 24
+        }
+      },
+      "sim_nop_reward": 0.0,
+      "sim_oracle_reward": 1.0,
+      "fail_to_pass": 14,
+      "pass_to_pass": 2435,
+      "new_tests_passing_at_base": 0,
+      "build_seconds": 594.9,
+      "mutation_score": 1.0
+    }
+  ],
+  "failures": [
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-parameter-requires-excludes",
+      "title": "Add requires and excludes keywords to Parameter",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "help_rendering",
+      "task_id": "click-custom-help-headings",
+      "title": "Help sections with custom headings",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-parameter-one-of",
+      "title": "Add `one_of` keyword to `Parameter` for mutually exclusive groups",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: empty completion (finish_reason=length); qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1429. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "testing_api",
+      "task_id": "click-result-assertion-helpers",
+      "title": "Add Result.assert_success and Result.assert_failure helpers",
+      "stage": "build",
+      "error": "did not converge: These acceptance tests FAIL with the reference implementation applied. Decide for each whether the implementation or the test disagrees with the statement and fix it:\nfailing: tests/test_feature_result_assertion_helpers.py::test_assert_success_fails_on_nonzero_exit_code, tests/test_feature_result_assertion_helpers.py::test_assert_success_truncates_long_output\n= FAILURES ===================================\n________________ test_assert_success_fails_on_nonzero_exit_code ________________\ntests/test"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-command-aliases",
+      "title": "Command aliases",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: empty completion (finish_reason=length); qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1068. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "param_constraints",
+      "task_id": "click-param-requires",
+      "title": "Add requires keyword to Parameter",
+      "stage": "build",
+      "error": "all providers failed: qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 2108. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    },
+    {
+      "archetype": "command_dispatch",
+      "task_id": "click-unique-prefix-matching",
+      "title": "Unique\u2011prefix command matching",
+      "stage": "build",
+      "error": "all providers failed: qwen/qwen3.8-27b: {\"error\":{\"message\":\"Request too large for model `qwen/qwen3.8-27b` in organization `<account>` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 2108. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console; openai/gpt-oss-20b: empty completion (finish_reason=length)"
+    }
+  ],
+  "llm_usage": {
+    "calls": 64,
+    "cached": 5,
+    "prompt_tokens": 159949,
+    "completion_tokens": 95400,
+    "by_model": {
+      "openai/gpt-oss-120b": {
+        "calls": 33,
+        "cached": 3,
+        "prompt_tokens": 94255,
+        "completion_tokens": 66171
+      },
+      "openai/gpt-oss-20b": {
+        "calls": 15,
+        "cached": 1,
+        "prompt_tokens": 24826,
+        "completion_tokens": 10466
+      },
+      "qwen/qwen3.8-27b": {
+        "calls": 16,
+        "cached": 1,
+        "prompt_tokens": 40868,
+        "completion_tokens": 18763
+      }
+    },
+    "by_role": {
+      "ideate": 11,
+      "spec": 9,
+      "code": 16,
+      "tests": 5,
+      "repair": 19,
+      "audit": 4
+    }
+  },
+  "workers": 3,
+  "providers": {
+    "groq": {
+      "ideate": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "spec": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b"
+      ],
+      "code": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b"
+      ],
+      "tests": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "repair": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b"
+      ],
+      "audit": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b"
+      ]
+    }
+  },
+  "seconds": 2586.0,
+  "base_suite": {
+    "repo": "pallets/click",
+    "base_ref": "8.5.1",
+    "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "counts": {
+      "passed": 2433,
+      "xfailed": 1,
+      "skipped": 25
+    },
+    "failing": [],
+    "collect_errors": [],
+    "seconds": 5.9,
+    "ok": true
+  }
+}

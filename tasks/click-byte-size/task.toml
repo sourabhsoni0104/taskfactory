@@ -1,0 +1,46 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfactory/click-byte-size"
+version = "1.0.0"
+description = "ByteSize parameter type"
+authors = [{ name = "taskfactory" }]
+keywords = ["click", "python", "cli", "feature-development", "param_type"]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "feature-development"
+feature_kind = "new-feature"
+archetype = "param_type"
+difficulty = "medium"
+fail_to_pass_count = 14
+pass_to_pass_count = 2435
+mutation_score = 0.925
+generator = "taskfactory 0.1.0"
+generated_on = "2026-11-30"
+
+[verifier]
+timeout_sec = 900.0
+# Grade in a fresh container built from environment/ (pristine base commit).
+environment_mode = "separate"
+
+# Snapshot the agent's repository changes as a patch; Harbor carries /logs/artifacts
+# into the verifier container, where tests/test.sh applies it.
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 -- . ':(exclude)**/__pycache__/**' ':(exclude)*.egg-info/**' ':(exclude).pytest_cache/**' > /logs/artifacts/agent.patch"
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+workdir = "/app"

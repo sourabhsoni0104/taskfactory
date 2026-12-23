@@ -1,0 +1,666 @@
+{
+  "task_id": "click-byte-size",
+  "archetype": "param_type",
+  "idea": {
+    "title": "ByteSize parameter type",
+    "slug": "byte-size",
+    "summary": "Add a built\u2011in ``click.ByteSize`` type that parses human\u2011readable size strings (e.g. ``10MiB`` or ``5k``) into an integer number of bytes. The type can be used like any other click type for options and arguments.",
+    "motivation": "Many CLI tools accept size limits or offsets. Users currently have to write custom conversion functions; a standard type avoids duplication and gives consistent error messages.",
+    "kind": "new-feature",
+    "public_api": [
+      "click.types.ByteSize",
+      "click.ByteSize"
+    ],
+    "new_identifiers": [
+      "ByteSize"
+    ],
+    "rules": [
+      "1. ``ByteSize`` is a subclass of ``ParamType[int, str]`` with ``name = 'byte-size'``.",
+      "2. ``convert`` accepts an ``int`` and returns it unchanged.",
+      "3. ``convert`` accepts a ``str`` matching the regex ``^\\d+(?:\\.\\d+)?[bBkKmMgGtTpPeEzZyY]?i?[bB]?$`` (case\u2011insensitive). The optional suffix is a unit; supported units are ``B``, ``KB``, ``KiB``, ``MB``, ``MiB``, ``GB``, ``GiB``, ``TB``, ``TiB``, ``PB``, ``PiB``, ``EB``, ``EiB``, ``ZB``, ``ZiB``, ``YB``, ``YiB``. If the suffix is omitted, bytes are assumed.",
+      "4. The numeric part may be an integer or a decimal; if decimal, it is multiplied by the unit factor and rounded down to the nearest integer.",
+      "5. The conversion returns the total number of bytes as an ``int``.",
+      "6. Invalid strings cause ``self.fail`` with the message ``\"'{value}' is not a valid byte size\"`` where ``{value}`` is the original input.",
+      "7. ``get_metavar`` returns ``'SIZE'``.",
+      "8. ``to_info_dict`` includes ``{\"param_type\": \"ByteSize\", \"name\": \"byte-size\"}``."
+    ],
+    "error_messages": [
+      "\"'{value}' is not a valid byte size\""
+    ],
+    "examples": [
+      ">>> from click import ByteSize\n>>> ByteSize()(\"10MiB\")\n10485760",
+      ">>> ByteSize()(\"5k\")\n5120",
+      ">>> ByteSize()(\"123\")\n123",
+      ">>> ByteSize()(\"2.5GiB\")\n2684354560",
+      ">>> ByteSize()(\"bad\")\nBadParameter: 'bad' is not a valid byte size"
+    ],
+    "symbols_to_modify": [
+      "click.types.ByteSize",
+      "click.__init__ (export ByteSize)"
+    ],
+    "files_to_modify": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "difficulty": "medium",
+    "archetype": "param_type"
+  },
+  "test_path": "tests/test_feature_byte_size.py",
+  "stats": {
+    "repair_rounds": 2,
+    "examples": {
+      "examples": 1,
+      "executed": 6,
+      "corrected": 1
+    },
+    "local_fail_to_pass": 14,
+    "local_pass_to_pass": 2434,
+    "oracle_repeats": 3,
+    "base_counts": {
+      "passed": 2433,
+      "xfailed": 1,
+      "failed": 14,
+      "skipped": 25
+    },
+    "oracle_counts": {
+      "passed": 2447,
+      "xfailed": 1,
+      "skipped": 25
+    },
+    "base_suite_seconds": 5.0,
+    "docker": {
+      "image": "taskfactory/click-env:cf19179e8e2f",
+      "fail_to_pass": 14,
+      "pass_to_pass": 2435,
+      "f2p_only_local": [],
+      "f2p_only_docker": [],
+      "p2p_only_local": 0,
+      "p2p_only_docker": 1,
+      "base_counts": {
+        "passed": 2434,
+        "xfailed": 1,
+        "failed": 14,
+        "skipped": 24
+      },
+      "oracle_counts": {
+        "passed": 2448,
+        "xfailed": 1,
+        "skipped": 24
+      }
+    },
+    "sim_nop_reward": 0.0,
+    "sim_oracle_reward": 1.0,
+    "fail_to_pass": 14,
+    "pass_to_pass": 2435,
+    "new_tests_passing_at_base": 0,
+    "build_seconds": 689.0
+  },
+  "mutation": {
+    "generated": 68,
+    "evaluated": 40,
+    "killed": 37,
+    "score": 0.925,
+    "baseline_ok": {
+      "src/click/types.py": true
+    },
+    "mutants": [
+      {
+        "file": "src/click/types.py",
+        "line": 1528,
+        "op": "binop",
+        "detail": "Mult->FloorDiv",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "boolop",
+        "detail": "and<->or",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "cmp",
+        "detail": "In->NotIn",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1455,
+        "op": "const",
+        "detail": "str 'G' changed",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1525,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1485,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1485,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1475,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1499,
+        "op": "boolop",
+        "detail": "and<->or",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1518,
+        "op": "cmp",
+        "detail": "Is->IsNot",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1457,
+        "op": "const",
+        "detail": "5->6",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1496,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1474,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "10 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1530,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1456,
+        "op": "const",
+        "detail": "str 'T' changed",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1499,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1514,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1477,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1534,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1459,
+        "op": "const",
+        "detail": "7->8",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1519,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1518,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1455,
+        "op": "const",
+        "detail": "3->4",
+        "killed": true,
+        "reason": "2 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1445,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1512,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1448,
+        "op": "const",
+        "detail": "str '^(?P<number>\\\\d+(?:\\\\.' changed",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1447,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1477,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1525,
+        "op": "const",
+        "detail": "1024->1025",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1509,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1460,
+        "op": "const",
+        "detail": "8->9",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1528,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1454,
+        "op": "const",
+        "detail": "str 'M' changed",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1498,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "7 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1458,
+        "op": "const",
+        "detail": "str 'E' changed",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1478,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1534,
+        "op": "const",
+        "detail": "str 'SIZE' changed",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1515,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 1514,
+        "op": "const",
+        "detail": "str 'I' changed",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      }
+    ]
+  },
+  "audit": {
+    "deterministic": {
+      "issues": [],
+      "checked_literals": 18,
+      "unexplained_literals": [],
+      "max_copied_solution_lines": 0
+    },
+    "review": {
+      "hidden_requirements": [
+        {
+          "test": "test_byte_size_invalid_via_cli_exit_code",
+          "issue": "The test expects the error message to appear in the CLI output and the exit code to be 2, but the task statement only specifies that BadParameter should be raised with a specific message. The CLI integration (click.testing.CliRunner) must propagate this message and exit code correctly.",
+          "fix": "Add to the statement: \"When used via click.testing.CliRunner, the error message must be printed to stderr and the exit code must be 2.\""
+        },
+        {
+          "test": "test_byte_size_alias_accessible",
+          "issue": "The test verifies that click.ByteSize is an alias to click.types.ByteSize and that calling click.ByteSize() returns an instance of click.ParamType. The statement mentions an alias but does not explicitly require that click.ByteSize is the same class object as click.types.ByteSize.",
+          "fix": "Add to the statement: \"click.ByteSize must be an alias that refers to the same class object as click.types.ByteSize.\""
+        }
+      ],
+      "ambiguities": [
+        "The regex for matching units is specified, but the handling of the optional 'i' before 'b' (e.g., 'KiB') is not explicitly described in the conversion logic. The tests imply that 'i' is optional and case\u2011insensitive, so the implementation must treat 'k', 'kb', 'kib', 'KiB', etc., equivalently. The statement should clarify that the 'i' is optional and case\u2011insensitive."
+      ],
+      "realism": 5,
+      "clarity": 4,
+      "is_bug_fix": false,
+      "summary": "The task is a feature addition that introduces a new click type for parsing byte sizes. The statement is mostly clear but lacks explicit details about CLI error propagation and the alias identity, which are required by hidden tests. Ambiguities remain around optional 'i' handling and case\u2011insensitivity, which should be clarified."
+    }
+  },
+  "examples": {
+    "examples": 1,
+    "executed": 6,
+    "corrected": 1,
+    "skipped": [],
+    "changes": [
+      {
+        "cmd": "ByteSize()(\"bad\")",
+        "claimed": "BadParameter: 'bad' is not a valid byte size",
+        "actual": "BadParameter: Invalid value: 'bad' is not a valid byte size"
+      }
+    ]
+  },
+  "events": [
+    {
+      "t": 1795997783.4,
+      "stage": "start",
+      "archetype": "param_type",
+      "title": "ByteSize parameter type"
+    },
+    {
+      "t": 1795997783.4,
+      "stage": "instruction",
+      "chars": 2511
+    },
+    {
+      "t": 1795997783.6,
+      "stage": "implemented",
+      "files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "patch_lines": 98
+    },
+    {
+      "t": 1795997783.6,
+      "stage": "tests-written",
+      "tests": 14
+    },
+    {
+      "t": 1795997788.9,
+      "stage": "evaluate",
+      "round": 0,
+      "f2p": 9,
+      "new": 14,
+      "problems": 1
+    },
+    {
+      "t": 1795997789.1,
+      "stage": "repair",
+      "round": 1,
+      "touched": [
+        "src/click/types.py"
+      ],
+      "diagnosis": "The implementation of\u202f`ByteSize` incorrectly treats single\u2011letter units like \u201ck\u201d as decimal (1000) instead of binary (1024), causing several conversion tests to fail. Additionally, `get_metavar` requires `param` and `ctx` arguments, but the tests call it without parameters. Adjusting the binary\u2011flag logic to treat units without an explicit \u201cb\u201d suffix as binary and making `get_metavar` accept optio"
+    },
+    {
+      "t": 1795997794.7,
+      "stage": "evaluate",
+      "round": 1,
+      "f2p": 13,
+      "new": 14,
+      "problems": 1
+    },
+    {
+      "t": 1795998282.9,
+      "stage": "repair-edit-error",
+      "round": 2,
+      "error": "no edit blocks found in the answer"
+    },
+    {
+      "t": 1795998341.5,
+      "stage": "repair",
+      "round": 2,
+      "touched": [
+        "src/click/types.py"
+      ],
+      "diagnosis": "The failure is caused by using floating\u2011point arithmetic to compute the byte count for large units. Converting `\"1YB\"` to a float loses precision, so the resulting integer is slightly smaller than the expected 10\u00b2\u2074. The specification requires exact integer results, rounding down only for decimal inputs. Switching to `Decimal` for the numeric part eliminates the precision loss and yields correct re"
+    },
+    {
+      "t": 1795998347.3,
+      "stage": "evaluate",
+      "round": 2,
+      "f2p": 14,
+      "new": 14,
+      "problems": 0
+    },
+    {
+      "t": 1795998369.4,
+      "stage": "mutation",
+      "round": 0,
+      "score": 0.925,
+      "killed": 37,
+      "evaluated": 40
+    },
+    {
+      "t": 1795998369.5,
+      "stage": "examples-verified",
+      "examples": 1,
+      "executed": 6,
+      "corrected": 1
+    },
+    {
+      "t": 1795998370.8,
+      "stage": "audit",
+      "round": 0,
+      "deterministic": 1,
+      "hidden": 3,
+      "realism": 5,
+      "clarity": 4
+    },
+    {
+      "t": 1795998404.1,
+      "stage": "repair",
+      "round": 200,
+      "touched": [
+        "INSTRUCTION.md"
+      ],
+      "diagnosis": "The existing task statement already covers most required behaviours, but it does not explicitly enumerate that the `to_info_dict` method must return at least the keys `param_type` and `name`, that the `ByteSize` type must be usable as the `type` argument for both `click.option` and `click.argument`, and that a failure during CLI parsing must result in exit code\u202f2. Additionally, the statement shoul"
+    },
+    {
+      "t": 1795998410.0,
+      "stage": "evaluate",
+      "round": 0,
+      "f2p": 14,
+      "new": 14,
+      "problems": 0
+    },
+    {
+      "t": 1795998431.7,
+      "stage": "audit",
+      "round": 1,
+      "deterministic": 0,
+      "hidden": 2,
+      "realism": 5,
+      "clarity": 4
+    },
+    {
+      "t": 1795998472.4,
+      "stage": "final-validation",
+      "f2p": 14,
+      "p2p": 2435,
+      "nop": 0.0,
+      "oracle": 1.0
+    }
+  ],
+  "fail_to_pass": [
+    "tests/test_feature_byte_size.py::test_byte_size_alias_accessible",
+    "tests/test_feature_byte_size.py::test_byte_size_case_insensitive",
+    "tests/test_feature_byte_size.py::test_byte_size_convert_decimal_rounds_down",
+    "tests/test_feature_byte_size.py::test_byte_size_convert_int_unchanged",
+    "tests/test_feature_byte_size.py::test_byte_size_convert_plain_bytes",
+    "tests/test_feature_byte_size.py::test_byte_size_convert_returns_int",
+    "tests/test_feature_byte_size.py::test_byte_size_convert_units",
+    "tests/test_feature_byte_size.py::test_byte_size_get_metavar",
+    "tests/test_feature_byte_size.py::test_byte_size_invalid_string_raises_bad_parameter",
+    "tests/test_feature_byte_size.py::test_byte_size_invalid_via_cli_exit_code",
+    "tests/test_feature_byte_size.py::test_byte_size_is_param_type_subclass",
+    "tests/test_feature_byte_size.py::test_byte_size_to_info_dict",
+    "tests/test_feature_byte_size.py::test_byte_size_usable_in_argument",
+    "tests/test_feature_byte_size.py::test_byte_size_usable_in_option"
+  ],
+  "base_new_tests_passing": [],
+  "harbor": {
+    "status": "pass",
+    "lint": {
+      "status": "pass",
+      "findings": []
+    },
+    "agents": {
+      "nop": {
+        "command": ".venv/bin/harbor run -p tasks/click-byte-size -a nop -k 1 -o evidence/harbor-jobs/click-byte-size/nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "expected": 0.0,
+        "pass": true,
+        "seconds": 38.3,
+        "trials": [
+          {
+            "trial_dir": "evidence/harbor-jobs/click-byte-size/nop/2026-11-30__05-57-53/click-byte-size__MQPgHpZ",
+            "rewards": {
+              "reward": 0.0
+            },
+            "exception": null
+          }
+        ],
+        "log": "evidence/harbor-jobs/click-byte-size/nop/harbor-cli.log"
+      },
+      "oracle": {
+        "command": ".venv/bin/harbor run -p tasks/click-byte-size -a oracle -k 1 -o evidence/harbor-jobs/click-byte-size/oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "expected": 1.0,
+        "pass": true,
+        "seconds": 37.5,
+        "trials": [
+          {
+            "trial_dir": "evidence/harbor-jobs/click-byte-size/oracle/2026-11-30__05-58-32/click-byte-size__QasJQ9b",
+            "rewards": {
+              "reward": 1.0
+            },
+            "exception": null
+          }
+        ],
+        "log": "evidence/harbor-jobs/click-byte-size/oracle/harbor-cli.log"
+      }
+    }
+  }
+}

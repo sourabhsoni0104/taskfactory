@@ -1,0 +1,16 @@
+[
+ "tests/test_feature_byte_size.py::test_byte_size_alias_accessible",
+ "tests/test_feature_byte_size.py::test_byte_size_case_insensitive",
+ "tests/test_feature_byte_size.py::test_byte_size_convert_decimal_rounds_down",
+ "tests/test_feature_byte_size.py::test_byte_size_convert_int_unchanged",
+ "tests/test_feature_byte_size.py::test_byte_size_convert_plain_bytes",
+ "tests/test_feature_byte_size.py::test_byte_size_convert_returns_int",
+ "tests/test_feature_byte_size.py::test_byte_size_convert_units",
+ "tests/test_feature_byte_size.py::test_byte_size_get_metavar",
+ "tests/test_feature_byte_size.py::test_byte_size_invalid_string_raises_bad_parameter",
+ "tests/test_feature_byte_size.py::test_byte_size_invalid_via_cli_exit_code",
+ "tests/test_feature_byte_size.py::test_byte_size_is_param_type_subclass",
+ "tests/test_feature_byte_size.py::test_byte_size_to_info_dict",
+ "tests/test_feature_byte_size.py::test_byte_size_usable_in_argument",
+ "tests/test_feature_byte_size.py::test_byte_size_usable_in_option"
+]

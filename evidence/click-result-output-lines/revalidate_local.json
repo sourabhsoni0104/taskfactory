@@ -1,0 +1,57 @@
+{
+  "task_id": "click-result-output-lines",
+  "p2p_skipped_on_this_host": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+  ],
+  "nop": {
+    "reward": 0.0,
+    "f2p_passed": 0,
+    "f2p_total": 14,
+    "p2p_failing": [],
+    "p2p_total": 2435,
+    "seconds": 5.0
+  },
+  "oracle": {
+    "reward": 1.0,
+    "f2p_passed": 14,
+    "f2p_total": 14,
+    "p2p_failing": [],
+    "p2p_total": 2435,
+    "seconds": 5.1
+  },
+  "mutation": {
+    "generated": 3,
+    "evaluated": 3,
+    "killed": 3,
+    "score": 1.0,
+    "baseline_ok": {
+      "src/click/testing.py": true
+    },
+    "mutants": [
+      {
+        "file": "src/click/testing.py",
+        "line": 321,
+        "op": "boolop",
+        "detail": "and<->or",
+        "killed": true,
+        "reason": "10 feature tests failed"
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 321,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "13 feature tests failed"
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 322,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "12 feature tests failed"
+      }
+    ]
+  }
+}

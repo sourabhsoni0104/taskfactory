@@ -16,12 +16,22 @@ Whole-file content may instead be given as:
     <<<<<<< WHOLE
     ...
     >>>>>>> WHOLE
+
+A function, method or class can be replaced or added by name, with nothing to quote:
+
+    FILE: src/click/types.py
+    <<<<<<< DEFINITION IntRange.convert
+    def convert(self, value, param, ctx):
+        ...
+    >>>>>>> DEFINITION
 """
 
 from __future__ import annotations
 
+import ast
 import difflib
 import re
+import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +42,7 @@ class Edit:
     search: str
     replace: str
     whole: bool = False
+    symbol: str = ""  # qualified name of the definition that `replace` holds
 
 
 class EditError(ValueError):
@@ -40,6 +51,7 @@ class EditError(ValueError):
 
 _FILE_RE = re.compile(
     r"^[\s#*>-]*(?:FILE|File|PATH|Path)\s*:?\s*\**\s*`?([\w./-]+\.(?:py|md|toml|txt|cfg|json))`?\**(?:\s.*)?$")
+_DEF_RE = re.compile(r"^<{5,}\s*DEFINITION:?\s+`?([A-Za-z_][\w.]*)`?")
 _DIFF_HDR = re.compile(r"^\+\+\+ (?:b/)?(\S+)")
 _V4A_HDR = re.compile(r"^\*\*\* (?:Update|Add) File:\s*(\S+)")
 
@@ -100,6 +112,20 @@ def parse_edits(text: str) -> list[Edit]:
                 raise EditError(f"unterminated REPLACE block for {cur_file}")
             edits.append(Edit(cur_file, "\n".join(search), "\n".join(replace)))
             i = end + 1
+            continue
+        m = _DEF_RE.match(stripped)
+        if m:
+            if cur_file is None:
+                raise EditError("DEFINITION block without a preceding FILE: line")
+            body = []
+            i += 1
+            while i < len(lines) and not re.match(r"^(?:>{5,}|={7}\s*$)", lines[i]):
+                body.append(lines[i])
+                i += 1
+            if i >= len(lines):
+                raise EditError(f"unterminated DEFINITION block for {m.group(1)} in {cur_file}")
+            edits.append(Edit(cur_file, "", "\n".join(body), symbol=m.group(1)))
+            i += 1
             continue
         if stripped.startswith("<<<<<<<") and "WHOLE" in stripped:
             if cur_file is None:
@@ -257,6 +283,53 @@ def _reindent(replace: str, original: str, search: str) -> str:
     return "\n".join(out)
 
 
+_DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
+def _span(node: ast.AST) -> tuple[int, int]:
+    """0-based start (decorators included) and end line of a definition."""
+    return min([node.lineno, *(d.lineno for d in node.decorator_list)]) - 1, node.end_lineno
+
+
+def _dedent(code: str) -> str:
+    """Remove the first line's indentation from every line, tolerating lines (say, in a docstring) that have less."""
+    code = code.strip("\n")
+    depth = len(code) - len(code.lstrip(" "))
+    return "\n".join(ln[min(depth, len(ln) - len(ln.lstrip(" "))):] for ln in code.split("\n")).rstrip()
+
+
+def _put_definition(path: str, current: str, symbol: str, code: str) -> str:
+    """Replace the definition called `symbol`, or add it: to the end of its class, or to the end of the module."""
+    code = _dedent(code)
+    *parents, name = symbol.split(".")
+    try:
+        new = ast.parse(code).body
+        tree = ast.parse(current)
+    except SyntaxError as exc:
+        raise EditError(f"DEFINITION {symbol} for {path} does not parse: {exc}") from exc
+    if not new or any(not isinstance(n, _DEFS) or n.name != name for n in new):
+        raise EditError(f"DEFINITION {symbol} must contain the complete definition of `{name}` and nothing else")
+    scope: ast.AST = tree
+    for parent in parents:
+        scope = next((n for n in scope.body if isinstance(n, ast.ClassDef) and n.name == parent), None)
+        if scope is None:
+            raise EditError(f"no class {parent} in {path}")
+    lines = current.splitlines()
+    old = [n for n in scope.body if isinstance(n, _DEFS) and n.name == name]
+    indent = " " * (scope.body[0].col_offset if parents else 0)
+    block = textwrap.indent(code, indent).splitlines()
+    if old:  # several when a property has setters or a function has overloads: they are contiguous in practice
+        a, b = _span(old[0])[0], _span(old[-1])[1]
+        between = [n for n in scope.body if a < n.lineno <= b and n not in old]
+        if between or (len(old) > 1 and len(new) == 1):
+            raise EditError(f"{symbol} has {len(old)} definitions in {path}; use SEARCH/REPLACE to change one of them")
+        return "\n".join(lines[:a] + block + lines[b:]) + "\n"
+    if parents:
+        end = scope.end_lineno
+        return "\n".join([*lines[:end], "", *block, *lines[end:]]) + "\n"
+    return current.rstrip("\n") + "\n\n\n" + "\n".join(block) + "\n"
+
+
 def apply_edits(root: Path, edits: list[Edit], allowed: callable | None = None,
                 virtual: dict[str, str] | None = None) -> list[str]:
     """Apply edits under root (or to the in-memory `virtual` files). Returns touched paths."""
@@ -272,7 +345,7 @@ def apply_edits(root: Path, edits: list[Edit], allowed: callable | None = None,
         return p.read_text() if p.is_file() else None
 
     for e in edits:
-        if not e.whole and e.search.strip() and e.search == e.replace:
+        if not e.whole and not e.symbol and e.search.strip() and e.search == e.replace:
             continue  # models pad answers with edits that change nothing; a mismatch there must not sink the rest
         path = e.path.strip()
         while path.startswith("./"):
@@ -284,6 +357,10 @@ def apply_edits(root: Path, edits: list[Edit], allowed: callable | None = None,
         current = read(path)
         if e.whole:
             new = e.replace
+        elif e.symbol:
+            if current is None:
+                raise EditError(f"{path} does not exist")
+            new = _put_definition(path, current, e.symbol, e.replace)
         elif not e.search.strip():
             base = current or ""
             sep = "" if not base or base.endswith("\n") else "\n"

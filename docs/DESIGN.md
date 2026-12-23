@@ -160,7 +160,8 @@ exhausted, sizes prompts again when a provider's quota runs out, and caches ever
 on disk keyed by model and prompt. Interrupted runs therefore resume for free, and a rerun is
 reproducible.
 
-The models answer in several edit dialects; all are accepted: SEARCH/REPLACE blocks, whole-file
+Edits name a definition and give its complete new version, or use SEARCH/REPLACE. Models also answer in other
+dialects, which are accepted too: whole-file
 blocks, unified-diff hunks and the `*** Begin Patch` format that gpt-oss prefers.
 
 Other tools: Harbor 0.25 (task format, lint, nop/oracle runs), Docker with Colima on macOS,
@@ -206,6 +207,7 @@ Everything below was fixed in the factory's code. One package was also corrected
 | Nemotron spent its budget on hidden reasoning (empty answers) | reasoning turned off: 30 s instead of 164 s for the same request, with equally valid edits |
 | tests relied on rules the statement never gave | fairness check (stage 11) |
 | models guessed at `__all__` and re-exports they were never shown | both are always included in the source excerpts |
+| small models misquote long SEARCH sections and lose a correct function | definitions can be replaced or added by name, located with the AST |
 | a failed SEARCH was retried blindly | the error quotes the closest real lines |
 | qwen answered edit requests with tool calls | not used for code; prompts say that there are no tools |
 | an instruction example claimed output click never prints | examples executed against the oracle |

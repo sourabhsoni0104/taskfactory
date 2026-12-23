@@ -23,7 +23,7 @@ Fresh model attempts that saw only `instruction.md` and the base source: one ans
 
 | task | attempts | solved | mean reward | model |
 |---|---|---|---|---|
-| `boltons-split-when-change` | not run | - | - | - |
+| `boltons-split-when-change` | 2 | 2 | 1.0 | openai/gpt-oss-20b |
 | `click-byte-size` | 2 | 0 | 0.357 | openai/gpt-oss-120b |
 | `click-result-output-lines` | 2 | 2 | 1.0 | openai/gpt-oss-120b |
 

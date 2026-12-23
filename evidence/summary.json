@@ -24,10 +24,12 @@
   "tasks": [
     {
       "repo": "mahmoud/boltons",
-      "solve_attempts": 0,
-      "solved": null,
-      "solve_mean_reward": null,
-      "solve_models": [],
+      "solve_attempts": 2,
+      "solved": 2,
+      "solve_mean_reward": 1.0,
+      "solve_models": [
+        "openai/gpt-oss-20b"
+      ],
       "task_id": "boltons-split-when-change",
       "title": "Split iterable when predicate changes",
       "archetype": "iteration",

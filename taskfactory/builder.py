@@ -228,6 +228,8 @@ class Builder:
         virtual = {INSTR: b.instruction}
         self._materialise(b)
         touched = apply_edits(b.ws, edits, allowed=allowed, virtual=virtual)
+        if not touched:
+            raise EditError("the edits change nothing: every replacement is identical to its SEARCH section")
         for rel in touched:
             if rel.endswith(".py"):
                 try:

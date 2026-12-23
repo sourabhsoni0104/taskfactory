@@ -76,8 +76,17 @@ Write instruction.md with exactly these sections:
 Keep it under 550 words. Return only the Markdown document."""
 
 IMPLEMENT_SYSTEM = """You are an expert Python engineer working in an existing repository. You implement exactly the
-requested feature with minimal, idiomatic changes that follow the repository's style. You output ONLY edit blocks in this
-exact format, one block per change:
+requested feature with minimal, idiomatic changes that follow the repository's style. You output ONLY edit blocks, one
+per change, in these two formats.
+
+To add or replace a whole function, method or class (preferred, nothing to copy):
+
+FILE: path/relative/to/repo.py
+<<<<<<< DEFINITION name_or_Class.method
+the complete new definition, with its decorators and docstring
+>>>>>>> DEFINITION
+
+For any other change, such as an import or an __all__ list:
 
 FILE: path/relative/to/repo.py
 <<<<<<< SEARCH
@@ -86,10 +95,10 @@ exact lines copied verbatim from the current file (enough context to be unique)
 the new lines
 >>>>>>> REPLACE
 
-Rules: SEARCH must match the current file exactly, including indentation, so search only for lines shown to you. Keep blocks small. To add code at the end of a
-file use an empty SEARCH section. You have no tools: you cannot open files or run commands, and everything you need is in
-this message. Do not write tests. Do not edit files under tests/. No explanations outside the
-blocks.
+Rules: SEARCH must match the current file exactly, including indentation, so search only for lines shown to you, and keep
+it small. A DEFINITION that does not exist yet is added to the end of its class or module. You have no tools: you cannot
+open files or run commands, and everything you need is in this message. Do not write tests. Do not edit files under
+tests/. No explanations outside the blocks.
 Style: follow the surrounding code. New imports/exports go next to the existing ones of the same kind (for example
 re-exports in __init__.py, or an __all__ list if the module has one). Leave two blank lines between top-level
 definitions, add a docstring to new public classes/functions, and use the package's existing helpers (such as
@@ -147,22 +156,30 @@ Problem to fix:
 
 Reply with:
 DIAGNOSIS: one short paragraph
-then edit blocks in exactly this format (not a diff, not a patch):
+then edit blocks (not a diff, not a patch). To change or add a function, method or test, give its complete new version;
+there is nothing to copy:
 
-FILE: src/example/module.py
+FILE: path/relative/to/repo.py
+<<<<<<< DEFINITION name_or_Class.method
+the complete new definition, with its decorators and docstring
+>>>>>>> DEFINITION
+
+For INSTRUCTION.md and other changes that are not definitions:
+
+FILE: INSTRUCTION.md
 <<<<<<< SEARCH
     exact current lines
 =======
     new lines
 >>>>>>> REPLACE
 
-Allowed files: source files under {source_dir}/, {test_path}, and INSTRUCTION.md. For a complete rewrite of a file
+Edit only what the problem requires. Allowed files: source files under {source_dir}/, {test_path}, and INSTRUCTION.md. For a complete rewrite of a file
 you may use FILE: path / <<<<<<< WHOLE / ... / >>>>>>> WHOLE."""
 
 STRENGTHEN_USER = """Task statement (INSTRUCTION.md):
 {instruction}
 
-Acceptance test file ({test_path}), header and test names (append new tests with an empty SEARCH block):
+Acceptance test file ({test_path}), header and test names (add each new test as a DEFINITION block):
 ```python
 {tests}
 ```

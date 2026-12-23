@@ -171,3 +171,10 @@ def test_a_patch_that_breaks_existing_tests_is_rejected(cfg):
 
     with pytest.raises(BuildFailed, match="BREAKS existing"):
         build(cfg, Breaking(block("INSTRUCTION.md", "", "- Take care.\n")))
+
+
+def test_a_repair_that_changes_nothing_is_not_accepted(cfg):
+    llm = ScriptedLLM(block("INSTRUCTION.md", "same\n", "same\n"))
+    b = build(cfg, llm)
+    assert len([c for c in llm.calls if c[0] == "repair"]) == 3  # asked again, then given up
+    assert b.fairness["solved"] is False and "defaults to 1" not in b.instruction

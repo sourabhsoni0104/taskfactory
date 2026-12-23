@@ -464,3 +464,81 @@ def test_excerpts_show_where_a_package_reexports(tmp_path):
     (tmp_path / "pkg" / "types.py").write_text("class A: ...\n\n\nclass B: ...\n")
     out = RepoMap(tmp_path, "pkg").excerpts_for(["A"], files=["pkg/types.py", "pkg/__init__.py"])
     assert "from .types import B as B" in out and "from .core" not in out
+
+
+# ------------------------------------------------------- definition edits
+MODULE = '''import os
+
+
+class A:
+    """Doc."""
+
+    @property
+    def x(self):
+        return 1
+
+    def go(self):
+        return "old"
+
+
+def helper():
+    return A()
+
+
+LAST = 1
+'''
+
+
+def define(symbol, code, end=">>>>>>> DEFINITION"):
+    return f"FILE: m.py\n<<<<<<< DEFINITION {symbol}\n{code}\n{end}\n"
+
+
+def apply_definition(tmp_path, *answers):
+    (tmp_path / "m.py").write_text(MODULE)
+    apply_edits(tmp_path, parse_edits("".join(answers)))
+    text = (tmp_path / "m.py").read_text()
+    ns: dict = {}
+    exec(compile(text, "m", "exec"), ns)
+    return text, ns
+
+
+def test_definitions_are_replaced_by_name(tmp_path):
+    text, ns = apply_definition(tmp_path, define("A.go", 'def go(self):\n    return "new"'),
+                                define("A.x", "    @property\n    def x(self):\n        return 2"))
+    assert (ns["A"]().go(), ns["A"]().x) == ("new", 2)
+    assert text.count("@property") == 1 and "old" not in text and '"""Doc."""' in text and "LAST = 1" in text
+
+
+def test_unevenly_indented_definitions_are_accepted(tmp_path):
+    _, ns = apply_definition(tmp_path, define("A.go", '    def go(self):\n        """One.\n\nTwo.\n        """\n        return "new"'))
+    assert ns["A"]().go() == "new"
+
+
+def test_missing_definitions_are_added_in_the_right_place(tmp_path):
+    text, ns = apply_definition(tmp_path, define("A.more", "def more(self):\n    return self.x + 1"),
+                                define("fresh", "def fresh():\n    return LAST"))
+    assert ns["A"]().more() == 2 and ns["fresh"]() == 1
+    assert text.index("def more") < text.index("def helper") < text.index("def fresh")
+
+
+@pytest.mark.parametrize("symbol, code, message", [
+    ("B.go", "def go(self): ...", "no class B"),
+    ("helper", "def other(): ...", "complete definition of `helper`"),
+    ("helper", "def helper(:", "does not parse"),
+    ("helper", "x = 1\ndef helper(): ...", "nothing else"),
+])
+def test_bad_definitions_are_refused(tmp_path, symbol, code, message):
+    with pytest.raises(EditError, match=message):
+        apply_definition(tmp_path, define(symbol, code))
+    assert (tmp_path / "m.py").read_text() == MODULE
+
+
+def test_one_of_several_overloads_is_not_silently_replaced(tmp_path):
+    (tmp_path / "m.py").write_text("def f(): ...\ndef f(x): ...\n")
+    with pytest.raises(EditError, match="2 definitions"):
+        apply_edits(tmp_path, parse_edits(define("f", "def f(y): ...")))
+
+
+def test_cut_off_definition_is_refused():
+    with pytest.raises(EditError, match="unterminated DEFINITION"):
+        parse_edits(define("f", "def f():\n    return 1", end=""))

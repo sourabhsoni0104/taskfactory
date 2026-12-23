@@ -23,6 +23,7 @@ from .package import write_package
 from .repo import ensure_base, ensure_venv, new_workspace, upstream_files
 from .repomap import RepoMap
 from .runner import PASSING, run_state
+from .solve import solve
 
 TASKS_DIR = ROOT / "tasks"
 EVIDENCE_DIR = ROOT / "evidence"
@@ -56,7 +57,7 @@ def setup(cfg: Config) -> dict:
     report = {"repo": cfg.repo["name"], "base_ref": cfg.repo["base_ref"], "base_commit": cfg.base_commit,
               "counts": counts, "failing": failing, "collect_errors": res.collect_errors,
               "seconds": round(res.seconds, 1), "ok": not failing and not res.collect_errors}
-    _jdump(report, EVIDENCE_DIR / "base_suite.json")
+    _jdump(report, EVIDENCE_DIR / "base_suite" / f"{cfg.key}.json")
     log.info("base suite: %s in %.1fs -> %s", counts, res.seconds, "OK" if report["ok"] else "FAILING")
     if not report["ok"]:
         raise SystemExit("base commit does not pass its own test suite; pick another commit")
@@ -64,7 +65,7 @@ def setup(cfg: Config) -> dict:
 
 
 # ----------------------------------------------------------------- run
-def _task_id(slug: str, existing: set[str], prefix: str = "click") -> str:
+def _task_id(slug: str, existing: set[str], prefix: str) -> str:
     base = f"{prefix}-" + re.sub(r"[^a-z0-9-]+", "-", slug.lower()).strip("-")[:40].strip("-")
     tid, i = base, 2
     while tid in existing:
@@ -74,21 +75,21 @@ def _task_id(slug: str, existing: set[str], prefix: str = "click") -> str:
 
 def build_evidence(b: Build) -> dict:
     return {"task_id": b.task_id, "archetype": b.arch.key, "idea": b.idea, "test_path": b.test_path,
-            "stats": b.stats, "mutation": b.mutation, "audit": b.audit, "examples": b.audit_examples, "events": b.events,
+            "stats": b.stats, "mutation": b.mutation, "audit": b.audit, "fairness": b.fairness, "examples": b.audit_examples, "events": b.events,
             "fail_to_pass": b.f2p, "base_new_tests_passing": b.base_new_passing}
 
 
 def run(cfg: Config, count: int, only: list[str] | None = None, harbor: bool = True, offline: bool = False,
-        workers: int | None = None) -> dict:
+        workers: int | None = None, providers: list[str] | None = None) -> dict:
     t_start = time.time()
     try:  # reject a bad --count or --archetypes before the slow setup
-        plan_slots(cfg.repo["name"], count, {}, only)
+        plan_slots(cfg, count, {}, only)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
     setup_report = setup(cfg)
-    llm = LLM(cfg, offline=offline)
+    llm = LLM(cfg, offline=offline, providers=providers)
     if not llm.available and not offline:
-        raise SystemExit("no model provider key found: set OPENROUTER_API_KEY, GROQ_API_KEY or MISTRAL_API_KEY (see .env.example)")
+        raise SystemExit("no model provider key found: set OPENROUTER_API_KEY or GROQ_API_KEY (see .env.example)")
     log.info("providers: %s", llm.available or "(offline cache only)")
     py = ensure_venv(cfg)
     repomap = RepoMap(cfg.base_dir, cfg.repo["source_dir"])
@@ -106,7 +107,7 @@ def run(cfg: Config, count: int, only: list[str] | None = None, harbor: bool = T
     for item in ledger:
         if item.get("status") == "accepted":
             used[item["archetype"]] = used.get(item["archetype"], 0) + 1
-    slots = plan_slots(cfg.repo["name"], count, used, only)
+    slots = plan_slots(cfg, count, used, only)
     existing = {p.name for p in TASKS_DIR.glob("*") if p.is_dir()}
     produced, failures = [], []
     max_ideas = int(cfg.factory.get("max_ideas_per_slot", 4))
@@ -122,7 +123,7 @@ def run(cfg: Config, count: int, only: list[str] | None = None, harbor: bool = T
 
     def reserve_id(slug: str) -> str:
         with lock:
-            tid = _task_id(slug, existing, cfg.repo["name"].split("/")[-1])
+            tid = _task_id(slug, existing, cfg.key)
             existing.add(tid)
             return tid
 
@@ -189,11 +190,11 @@ def run(cfg: Config, count: int, only: list[str] | None = None, harbor: bool = T
             for fut in [pool.submit(slot_job, arch) for arch in slots]:
                 fut.result()
     save_ledger(cfg, ledger)
-    summary = {"produced": produced, "failures": failures, "llm_usage": llm.usage.as_dict(), "workers": workers,
+    summary = {"repo": cfg.repo["name"], "produced": produced, "failures": failures, "llm_usage": llm.usage.as_dict(), "workers": workers,
                "providers": llm.describe(), "seconds": round(time.time() - t_start, 1),
                "base_suite": setup_report}
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    _jdump(summary, EVIDENCE_DIR / "runs" / f"run-{stamp}.json")
+    _jdump(summary, EVIDENCE_DIR / "runs" / f"run-{stamp}-{cfg.key}.json")
     log.info("run finished: %d tasks, %d failures, %.0fs", len(produced), len(failures), summary["seconds"])
     return summary
 
@@ -208,9 +209,15 @@ def load_package(task_dir: Path) -> dict:
             "solution": (task_dir / "solution" / "solution.patch").read_text()}
 
 
-def score(results: dict[str, str], f2p: list[str], p2p: list[str], host_skips: set[str] = frozenset()) -> dict:
-    """The verifier's reward rule. `host_skips` are regression tests this OS cannot run at all."""
-    p2p_fail = [n for n in p2p if n not in host_skips and results.get(n) not in PASSING]
+def host_skips(base_results: dict[str, str], p2p: list[str]) -> set[str]:
+    """Regression tests the untouched repository skips on this OS. The lists were computed in the Linux image, so
+    such a skip says nothing about a solution; a test that only the solution causes to be skipped still fails."""
+    return {n for n in p2p if base_results.get(n) == "skipped"}
+
+
+def score(results: dict[str, str], f2p: list[str], p2p: list[str], skips: set[str] = frozenset()) -> dict:
+    """The verifier's reward rule. `skips` are regression tests this OS cannot run at all."""
+    p2p_fail = [n for n in p2p if n not in skips and results.get(n) not in PASSING]
     f2p_pass = [n for n in f2p if results.get(n) in PASSING]
     return {"reward": 0.0 if p2p_fail or not f2p else len(f2p_pass) / len(f2p), "f2p_passed": len(f2p_pass),
             "f2p_total": len(f2p), "p2p_failing": p2p_fail[:20], "p2p_total": len(p2p)}
@@ -223,15 +230,13 @@ def revalidate_local(cfg: Config, task_dir: Path, mutation: bool = True) -> dict
     pkg = load_package(task_dir)
     ws = new_workspace(cfg, f"_reval-{task_dir.name}")
     out: dict = {"task_id": task_dir.name}
-    host_skips: set[str] = set()
+    skips: set[str] = set()
     for name, sol in (("nop", None), ("oracle", pkg["solution"])):
         res = run_state(cfg, ws, py, solution_patch=sol, test_files=pkg["test_files"])
         if name == "nop":
-            # The lists were computed in the Linux image. A test the untouched repository skips on this OS says
-            # nothing about the solution; one that only the solution causes to be skipped still counts as failing.
-            host_skips = {n for n in pkg["p2p"] if res.results.get(n) == "skipped"}
-            out["p2p_skipped_on_this_host"] = sorted(host_skips)
-        out[name] = {**score(res.results, pkg["f2p"], pkg["p2p"], host_skips), "seconds": round(res.seconds, 1)}
+            skips = host_skips(res.results, pkg["p2p"])
+            out["p2p_skipped_on_this_host"] = sorted(skips)
+        out[name] = {**score(res.results, pkg["f2p"], pkg["p2p"], skips), "seconds": round(res.seconds, 1)}
     if mutation:
         mut = run_mutation(cfg, ws, py, solution_patch=pkg["solution"], test_files=pkg["test_files"], f2p=pkg["f2p"],
                            max_mutants=int(cfg.factory.get("mutation_max_mutants", 40)))
@@ -247,3 +252,12 @@ def harbor_validate(task_dirs: list[Path]) -> dict:
         res[d.name] = run_matrix(d, EVIDENCE_DIR / "harbor-jobs")
         _jdump(res[d.name], EVIDENCE_DIR / d.name / "harbor.json")
     return res
+
+
+def solve_tasks(pairs: list[tuple[Config, Path]], attempts: int, providers: list[str] | None = None) -> list[dict]:
+    out = []
+    for cfg, d in pairs:
+        res = solve(cfg, LLM(cfg, providers=providers), d, attempts)
+        _jdump(res, EVIDENCE_DIR / d.name / "solve.json")
+        out.append(res)
+    return out

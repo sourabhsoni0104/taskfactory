@@ -10,13 +10,16 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from taskfactory.archetypes import CLICK_ARCHETYPES, plan_slots  # noqa: E402
+from taskfactory.archetypes import archetypes_for, plan_slots  # noqa: E402
 from taskfactory.audit import asserted_literals, deterministic_audit  # noqa: E402
+from taskfactory.config import config_for_task, load_config, profile_keys  # noqa: E402
 from taskfactory.edits import EditError, apply_edits, extract_code, parse_edits  # noqa: E402
 from taskfactory.ideate import NoveltyContext, code_identifiers, novelty_problems  # noqa: E402
 from taskfactory.llm import extract_json  # noqa: E402
 from taskfactory.mutation import added_lines, generate  # noqa: E402
 from taskfactory.repomap import RepoMap  # noqa: E402
+
+CLICK = load_config(repo="click")
 
 
 # ----------------------------------------------------------------- edits
@@ -171,7 +174,7 @@ def _ctx(base_src: str, upstream_new: set[str] = frozenset(), ledger=None) -> No
 
 
 def test_novelty_rejects_existing_and_upstream_identifiers():
-    arch = CLICK_ARCHETYPES[0]
+    arch = archetypes_for(CLICK)[0]
     idea = {"title": "Add Duration type", "new_identifiers": ["Duration"], "rules": ["a", "b", "c"],
             "files_to_modify": ["src/click/types.py"]}
     assert novelty_problems(idea, _ctx("class Other: pass"), arch) == []
@@ -180,7 +183,7 @@ def test_novelty_rejects_existing_and_upstream_identifiers():
 
 
 def test_novelty_rejects_duplicates_and_bug_fixes():
-    arch = CLICK_ARCHETYPES[0]
+    arch = archetypes_for(CLICK)[0]
     idea = {"title": "Fix crash in Choice", "new_identifiers": ["case_fold"], "rules": ["a", "b", "c"],
             "files_to_modify": ["src/click/types.py"]}
     assert any("bug fix" in p for p in novelty_problems(idea, _ctx(""), arch))
@@ -191,7 +194,7 @@ def test_novelty_rejects_duplicates_and_bug_fixes():
 
 
 def test_plan_slots_are_distinct_and_least_used_first():
-    slots = plan_slots("pallets/click", 5, {"param_type": 3})
+    slots = plan_slots(CLICK, 5, {"param_type": 3})
     keys = [s.key for s in slots]
     assert len(set(keys)) == 5
     assert "param_type" not in keys
@@ -285,7 +288,7 @@ def test_repeated_sections_are_dropped_and_fences_respected():
 def test_plan_slots_rejects_bad_requests():
     for n, only in ((0, None), (99, None), (1, ["nope"])):
         with pytest.raises(ValueError):
-            plan_slots("pallets/click", n, {}, only)
+            plan_slots(CLICK, n, {}, only)
 
 
 def test_cli_rejects_a_directory_that_is_not_a_package(tmp_path):
@@ -302,6 +305,7 @@ def test_sample_packages_are_consistent(task):
     meta = tomllib.loads((task / "task.toml").read_text())
     f2p = json.loads((task / "tests" / "fail_to_pass.json").read_text())
     p2p = json.loads((task / "tests" / "pass_to_pass.json").read_text())
+    assert config_for_task(task).repo["base_commit"] == meta["metadata"]["base_commit"]
     assert meta["task"]["name"].endswith("/" + task.name)
     assert (meta["metadata"]["fail_to_pass_count"], meta["metadata"]["pass_to_pass_count"]) == (len(f2p), len(p2p))
     assert not set(f2p) & set(p2p)
@@ -336,13 +340,12 @@ def test_blocks_closed_with_a_second_separator():
 
 def test_cut_off_answers_are_retried_then_refused(monkeypatch, tmp_path):
     from taskfactory import llm as L
-    from taskfactory.config import load_config
 
     monkeypatch.setenv("GROQ_API_KEY", "x")
     cfg = load_config()
     cfg.llm["providers"] = ["groq"]
     cfg.llm["cache_dir"] = str(tmp_path)
-    cfg.llm["models"]["groq"].update(code=["m"], request_token_limit=7600, min_interval_sec=0, tokens_per_minute=10**9)
+    cfg.llm["models"]["groq"].update(code=["m"], request_token_limit=7600, min_interval_sec=0, tokens_per_minute=10**9, max_tokens={"code": 3000})
     budgets, finishes = [], []
 
     class Resp:
@@ -369,3 +372,95 @@ def test_cut_off_answers_are_retried_then_refused(monkeypatch, tmp_path):
     finishes[:] = ["length", "length"]
     with pytest.raises(L.LLMError, match="cut-off"):
         L.LLM(cfg).chat("code", "s", "other")
+
+
+# -------------------------------------------------------------- profiles
+@pytest.mark.parametrize("key", profile_keys())
+def test_profiles_are_complete(key):
+    from taskfactory import prompts
+
+    cfg = load_config(repo=key)
+    assert len(cfg.base_commit) == 40 and cfg.workdir.name == key
+    archs = archetypes_for(cfg)
+    assert len({a.key for a in archs}) == len(archs) >= 5
+    for a in archs:
+        assert a.files and a.anchors and a.guidance
+        assert all(f.startswith(cfg.repo["source_dir"] + "/") for f in a.files)
+    # every placeholder the prompts expect is supplied by the profile
+    prompts.IDEATE_SYSTEM.format(repo="r", lib_desc=cfg.repo["description"], naming=cfg.prompts["naming"])
+    prompts.IMPLEMENT_SYSTEM.format(helpers=cfg.prompts["helpers"])
+    prompts.TESTS_USER.format(repo="r", base_ref="1", style_example="", instruction="", test_path="t", min_tests=1,
+                              max_tests=2, conventions=cfg.prompts["tests"])
+
+
+def test_no_library_is_named_in_shared_code():
+    for name in ("prompts.py", "archetypes.py", "builder.py", "ideate.py", "package.py", "runner.py", "factory.py"):
+        text = (ROOT / "taskfactory" / name).read_text().lower()
+        assert "click" not in text and "boltons" not in text, name
+
+
+def test_unknown_repo_is_a_clean_error():
+    with pytest.raises(SystemExit, match="available profiles"):
+        load_config(repo="nope")
+
+
+def test_find_drops_package_and_module_prefixes(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "m.py").write_text("class A:\n    def go(self): ...\n\ndef f(): ...\n")
+    rm = RepoMap(tmp_path, "pkg")
+    assert [s.qualname for s in rm.find("pkg.m.f")] == ["f"]
+    assert [s.qualname for s in rm.find("pkg.A.go")] == ["A.go"]
+    assert [s.qualname for s in rm.find("Other.go")] == ["A.go"]
+    assert rm.find("missing") == []
+
+
+def test_failed_search_shows_the_real_lines(tmp_path):
+    (tmp_path / "m.py").write_text("import os\n\n__all__ = ['alpha', 'beta', 'gamma', 'delta']\n\n\ndef alpha():\n    return 1\n")
+    with pytest.raises(EditError, match="'gamma', 'delta'"):
+        apply_edits(tmp_path, parse_edits("FILE: m.py\n<<<<<<< SEARCH\n__all__ = [\n    'alpha',\n=======\nx\n>>>>>>> REPLACE\n"))
+    with pytest.raises(EditError, match=r"def alpha\(\):\n    return 1"):
+        apply_edits(tmp_path, parse_edits("FILE: m.py\n<<<<<<< SEARCH\ndef alpha(self):\n    return 1\n=======\nx\n>>>>>>> REPLACE\n"))
+
+
+def test_excerpts_always_show_dunder_all(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "m.py").write_text("import os\n" + "X = 1\n" * 40 + "__all__ = ['f']\n" + "Y = 1\n" * 40 + "def f(): ...\n")
+    assert "__all__ = ['f']" in RepoMap(tmp_path, "pkg").excerpts_for(["f"])
+
+
+def test_audit_accepts_templates_and_text_the_test_defines(tmp_path):
+    tests = ("def test_a():\n    def bad(x):\n        raise ValueError('my own message')\n"
+             "    with pytest.raises(ValueError, match='my own message'):\n        go(bad)\n"
+             "    with pytest.raises(TypeError, match=\"expected a string, not <class 'int'>\"):\n        go(1)\n"
+             "    assert str(e) == 'never mentioned anywhere'\n")
+    rm = RepoMap(tmp_path, "nothing")
+    res = deterministic_audit("Raises `TypeError` with `expected a string, not {type!r}`.", tests, "", rm)
+    assert res["unexplained_literals"] == ["never mentioned anywhere"]
+
+
+def test_prompt_budget_follows_the_provider_that_will_answer(monkeypatch, tmp_path):
+    from taskfactory import llm as L
+
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    cfg = load_config()
+    cfg.llm["cache_dir"] = str(tmp_path)
+    client = L.LLM(cfg, providers=["openrouter", "groq"])
+    large = client.char_budget("code")
+    client._exhausted |= set(cfg.llm["models"]["openrouter"]["code"])
+    assert client.char_budget("code") < large / 3
+
+
+def test_edits_that_change_nothing_are_ignored(tmp_path):
+    (tmp_path / "m.py").write_text("a = 1\n")
+    noop = "FILE: m.py\n<<<<<<< SEARCH\nnot in the file\n=======\nnot in the file\n>>>>>>> REPLACE\n"
+    apply_edits(tmp_path, parse_edits(noop + "FILE: m.py\n<<<<<<< SEARCH\na = 1\n=======\na = 2\n>>>>>>> REPLACE\n"))
+    assert (tmp_path / "m.py").read_text() == "a = 2\n"
+
+
+def test_excerpts_show_where_a_package_reexports(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "__init__.py").write_text("from .core import X as X\nfrom .types import A as A\nfrom .types import B as B\n")
+    (tmp_path / "pkg" / "types.py").write_text("class A: ...\n\n\nclass B: ...\n")
+    out = RepoMap(tmp_path, "pkg").excerpts_for(["A"], files=["pkg/types.py", "pkg/__init__.py"])
+    assert "from .types import B as B" in out and "from .core" not in out

@@ -1,0 +1,28 @@
+{
+  "task_id": "click-result-output-lines",
+  "attempts": 2,
+  "solved": 2,
+  "mean_reward": 1.0,
+  "runs": [
+    {
+      "model": "openai/gpt-oss-120b",
+      "patch_lines": 22,
+      "reward": 1.0,
+      "f2p_passed": 14,
+      "f2p_total": 14,
+      "p2p_failing": [],
+      "p2p_total": 2435,
+      "failing": []
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "patch_lines": 23,
+      "reward": 1.0,
+      "f2p_passed": 14,
+      "f2p_total": 14,
+      "p2p_failing": [],
+      "p2p_total": 2435,
+      "failing": []
+    }
+  ]
+}

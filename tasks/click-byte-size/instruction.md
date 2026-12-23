@@ -11,6 +11,8 @@ Many command‑line tools need to accept size limits or offsets.  Writing a cust
    The optional suffix is a unit; supported units are  
    `B, KB, KiB, MB, MiB, GB, GiB, TB, TiB, PB, PiB, EB, EiB, ZB, ZiB, YB, YiB`.  
    If the suffix is omitted, bytes are assumed.  
+   `KB`, `MB`, … are powers of 1000 (`5KB` is 5000). `KiB`, `MiB`, … and a prefix without `B` (`k`, `M`, …) are powers
+   of 1024 (`5KiB` and `5k` are both 5120).  
    The regex must accept decimal numbers with a unit suffix, e.g. **`0.5MiB`**.  
 4. The numeric part may be an integer or a decimal.  If decimal, it is multiplied by the unit factor and rounded **down** to the nearest integer.  
 5. The conversion returns the total number of bytes as an `int`.  
@@ -26,6 +28,8 @@ Many command‑line tools need to accept size limits or offsets.  Writing a cust
 - `click.types.ByteSize` – the class defined in `src/click/types.py`.  
 - `click.ByteSize` – a convenience alias exported in `src/click/__init__.py`.  
   Both are callable to create a new instance: `ByteSize()`.  
+- `ByteSize.convert(value, param=None, ctx=None)` and `ByteSize.get_metavar(param=None, ctx=None)`: unlike the other
+  parameter types, `param` and `ctx` are optional, so both methods can be called directly.  
 
 ## Error handling  
 - On invalid input, `convert` raises `click.BadParameter` with the exact message  

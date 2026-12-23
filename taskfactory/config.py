@@ -1,16 +1,17 @@
-"""Configuration loading: config/factory.toml plus an optional .env file."""
+"""Configuration loading: config/factory.toml, one repos/*.toml profile and an optional .env file."""
 
 from __future__ import annotations
 
 import os
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = ROOT / "config" / "factory.toml"
+REPOS_DIR = ROOT / "repos"
 
 
 _SECRET = re.compile(r"(?:^|_)(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIALS)$", re.I)
@@ -48,7 +49,8 @@ def load_dotenv(path: Path) -> None:
 class Config:
     raw: dict[str, Any]
     path: Path
-    workdir: Path = field(default_factory=lambda: ROOT / "work")
+    key: str
+    workdir: Path
 
     @property
     def repo(self) -> dict[str, Any]:
@@ -65,6 +67,10 @@ class Config:
     @property
     def factory(self) -> dict[str, Any]:
         return self.raw["factory"]
+
+    @property
+    def prompts(self) -> dict[str, str]:
+        return self.raw["prompts"]
 
     @property
     def package(self) -> dict[str, Any]:
@@ -95,11 +101,28 @@ class Config:
         return self.workdir / "ledger.json"
 
 
-def load_config(path: Path | None = None) -> Config:
+def profile_keys() -> list[str]:
+    return sorted(p.stem for p in REPOS_DIR.glob("*.toml"))
+
+
+def load_config(path: Path | None = None, repo: str | None = None) -> Config:
+    """Shared settings plus one repository profile (repos/<repo>.toml)."""
     load_dotenv(ROOT / ".env")
     cfg_path = Path(path) if path else DEFAULT_CONFIG
     raw = tomllib.loads(cfg_path.read_text())
-    cfg = Config(raw=raw, path=cfg_path)
-    if os.environ.get("TF_WORKDIR"):
-        cfg.workdir = Path(os.environ["TF_WORKDIR"]).resolve()
-    return cfg
+    key = repo or raw["default_repo"]
+    if key not in profile_keys():
+        raise SystemExit(f"unknown repository {key!r}; available profiles: {', '.join(profile_keys())}")
+    raw.update(tomllib.loads((REPOS_DIR / f"{key}.toml").read_text()))
+    workroot = Path(os.environ.get("TF_WORKDIR") or ROOT / "work").resolve()
+    return Config(raw=raw, path=cfg_path, key=key, workdir=workroot / key)
+
+
+def config_for_task(task_dir: Path, path: Path | None = None) -> Config:
+    """The profile a package was generated from, matched on the repository named in its task.toml."""
+    name = tomllib.loads((task_dir / "task.toml").read_text())["metadata"]["repo"]
+    for key in profile_keys():
+        cfg = load_config(path, key)
+        if cfg.repo["name"] == name:
+            return cfg
+    raise SystemExit(f"{task_dir.name}: no profile in repos/ for {name}")

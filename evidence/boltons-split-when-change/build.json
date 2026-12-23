@@ -1,0 +1,510 @@
+{
+  "task_id": "boltons-split-when-change",
+  "archetype": "iteration",
+  "idea": {
+    "title": "Split iterable when predicate changes",
+    "slug": "split-when-change",
+    "summary": "Add `split_when_iter` and `split_when` to iterutils. They yield maximal contiguous chunks where a key function returns the same value, splitting whenever the key changes. This is the iterator analogue of itertools.groupby but returns lists instead of (key, group) pairs and works lazily on any iterable.",
+    "motivation": "Users often need to partition a stream into runs of equal key (e.g. split log lines by log level, or sensor readings by state) without materialising the whole input. itertools.groupby requires the caller to consume each group immediately; returning plain lists is more convenient and matches the existing `chunked_iter`/`chunked` pattern.",
+    "kind": "new-feature",
+    "public_api": [
+      "split_when_iter(iterable, key=None)",
+      "split_when(iterable, key=None)"
+    ],
+    "new_identifiers": [
+      "split_when_iter",
+      "split_when"
+    ],
+    "rules": [
+      "1. `key` defaults to identity (`lambda x: x`); it can be a callable or a string attribute name (like `bucketize`).",
+      "2. The functions are lazy: `split_when_iter` returns a generator that yields `list` chunks; `split_when` consumes that generator and returns `list[list]`.",
+      "3. Empty input yields no chunks (empty iterator / empty list).",
+      "4. One-shot iterables are supported because the implementation reads sequentially and only buffers the current chunk.",
+      "5. A new chunk starts whenever `key(current_item) != key(previous_item)`; the first item always starts the first chunk.",
+      "6. If `key` raises an exception, that exception propagates immediately; no partial chunks are yielded after the failure.",
+      "7. Invalid `key` (neither callable nor str) raises `TypeError` with message: 'expected key to be callable or a string, not {type!r}'.",
+      "8. `split_when` is equivalent to `list(split_when_iter(...))`; no extra buffering."
+    ],
+    "error_messages": [
+      "TypeError: 'expected key to be callable or a string, not {type!r}'"
+    ],
+    "examples": [
+      "# Basic numeric runs\nlist(split_when_iter([1, 1, 2, 2, 2, 1]))\n# [[1, 1], [2, 2, 2], [1]]",
+      "# String attribute key\nfrom collections import namedtuple\nEvent = namedtuple('Event', 'level msg')\nevts = [Event('INFO', 'a'), Event('INFO', 'b'), Event('ERROR', 'c'), Event('ERROR', 'd')]\nsplit_when(evts, key='level')\n# [[Event('INFO', 'a'), Event('INFO', 'b')], [Event('ERROR', 'c'), Event('ERROR', 'd')]]"
+    ],
+    "symbols_to_modify": [],
+    "files_to_modify": [
+      "boltons/iterutils.py"
+    ],
+    "difficulty": "easy",
+    "archetype": "iteration"
+  },
+  "test_path": "tests/test_feature_split_when_change.py",
+  "stats": {
+    "examples": {
+      "examples": 0,
+      "executed": 0,
+      "corrected": 0
+    },
+    "local_fail_to_pass": 15,
+    "local_pass_to_pass": 519,
+    "oracle_repeats": 3,
+    "base_counts": {
+      "passed": 519,
+      "failed": 15
+    },
+    "oracle_counts": {
+      "passed": 534
+    },
+    "base_suite_seconds": 2.3,
+    "docker": {
+      "image": "taskfactory/boltons-env:4332b35a278d",
+      "fail_to_pass": 15,
+      "pass_to_pass": 519,
+      "f2p_only_local": [],
+      "f2p_only_docker": [],
+      "p2p_only_local": 0,
+      "p2p_only_docker": 0,
+      "base_counts": {
+        "passed": 519,
+        "failed": 15
+      },
+      "oracle_counts": {
+        "passed": 534
+      }
+    },
+    "sim_nop_reward": 0.0,
+    "sim_oracle_reward": 1.0,
+    "fail_to_pass": 15,
+    "pass_to_pass": 519,
+    "new_tests_passing_at_base": 0,
+    "build_seconds": 160.0
+  },
+  "mutation": {
+    "generated": 27,
+    "evaluated": 27,
+    "killed": 24,
+    "score": 0.889,
+    "baseline_ok": {
+      "boltons/iterutils.py": true
+    },
+    "mutants": [
+      {
+        "file": "boltons/iterutils.py",
+        "line": 897,
+        "op": "binop",
+        "detail": "Mod->FloorDiv",
+        "killed": true,
+        "reason": "2 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 890,
+        "op": "cmp",
+        "detail": "Is->IsNot",
+        "killed": true,
+        "reason": "14 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 889,
+        "op": "const",
+        "detail": "str 'expected an iterable' changed",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 905,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 892,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 888,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "15 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 938,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 910,
+        "op": "cmp",
+        "detail": "Eq->NotEq",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 897,
+        "op": "const",
+        "detail": "str 'expected key to be c' changed",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 911,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 890,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "14 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 891,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "4 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 897,
+        "op": "delete",
+        "detail": "delete Raise",
+        "killed": true,
+        "reason": "2 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 910,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 895,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 901,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "10 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 888,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "15 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 899,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "13 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 894,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 917,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": true,
+        "reason": "8 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 915,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 909,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 893,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 889,
+        "op": "delete",
+        "detail": "delete Raise",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 913,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 906,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "11 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 914,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      }
+    ]
+  },
+  "audit": {
+    "deterministic": {
+      "issues": [
+        "test asserts the text 'bad key', which the task statement never states",
+        "test asserts the text 'bad key', which the task statement never states",
+        "test asserts the text \"expected key to be callable or a string, not <class 'int'>\", which the task statement never states",
+        "test asserts the text \"expected key to be callable or a string, not <class 'int'>\", which the task statement never states"
+      ],
+      "checked_literals": 4,
+      "unexplained_literals": [
+        "bad key",
+        "bad key",
+        "expected key to be callable or a string, not <class 'int'>",
+        "expected key to be callable or a string, not <class 'int'>"
+      ],
+      "max_copied_solution_lines": 0
+    },
+    "review": {
+      "hidden_requirements": [
+        {
+          "test": "test_split_when_iter_callable_key",
+          "issue": "Test expects key function to be applied to each element (x % 2), but task statement only mentions key as callable or string attribute name. The behavior of applying callable to each element is implied but not explicitly stated.",
+          "fix": "add to statement: 'When key is a callable, it is applied to each element to compute the grouping key.'"
+        },
+        {
+          "test": "test_split_when_iter_default_identity_key",
+          "issue": "Test verifies default identity key behavior with strings, but task statement only says 'key defaults to identity (lambda x: x)' without showing example with non-numeric types.",
+          "fix": "add to statement: 'Default key function is identity (lambda x: x), meaning elements are grouped by their own value.'"
+        }
+      ],
+      "ambiguities": [
+        "Whether key function should receive the element directly or if there's any transformation",
+        "Whether the string attribute access uses getattr or has special handling for missing attributes",
+        "Exact behavior when key function returns unhashable types (though not tested)"
+      ],
+      "realism": 5,
+      "clarity": 4,
+      "is_bug_fix": false,
+      "summary": "The task is a clear feature request to add split_when/split_when_iter functions to boltons.iterutils for partitioning iterables when a key changes. The requirements are well-specified with good examples. Hidden tests reveal minor gaps in documentation about callable key application and default identity behavior, but these are reasonable implementations. The feature is highly realistic for a utility library and the constraints ensure backward compatibility."
+    }
+  },
+  "examples": {
+    "examples": 0,
+    "executed": 0,
+    "corrected": 0,
+    "skipped": [],
+    "changes": []
+  },
+  "events": [
+    {
+      "t": 1798009527.5,
+      "stage": "start",
+      "archetype": "iteration",
+      "title": "Split iterable when predicate changes"
+    },
+    {
+      "t": 1798009543.7,
+      "stage": "instruction",
+      "chars": 2306
+    },
+    {
+      "t": 1798009572.3,
+      "stage": "implemented",
+      "files": [
+        "boltons/iterutils.py"
+      ],
+      "patch_lines": 82
+    },
+    {
+      "t": 1798009589.2,
+      "stage": "tests-written",
+      "tests": 15
+    },
+    {
+      "t": 1798009591.8,
+      "stage": "evaluate",
+      "round": 0,
+      "f2p": 15,
+      "new": 15,
+      "problems": 0
+    },
+    {
+      "t": 1798009602.5,
+      "stage": "mutation",
+      "round": 0,
+      "score": 0.889,
+      "killed": 24,
+      "evaluated": 27
+    },
+    {
+      "t": 1798009602.5,
+      "stage": "examples-verified",
+      "examples": 0,
+      "executed": 0,
+      "corrected": 0
+    },
+    {
+      "t": 1798009608.9,
+      "stage": "audit",
+      "round": 0,
+      "deterministic": 4,
+      "hidden": 2,
+      "realism": 5,
+      "clarity": 4
+    },
+    {
+      "t": 1798009633.6,
+      "stage": "repair-edit-error",
+      "round": 200,
+      "error": "SEARCH text not found in tests/test_feature_split_when_change.py (first line: 'import pytest')"
+    },
+    {
+      "t": 1798009646.5,
+      "stage": "repair-edit-error",
+      "round": 200,
+      "error": "SEARCH text not found in tests/test_feature_split_when_change.py (first line: 'import pytest')"
+    },
+    {
+      "t": 1798009668.6,
+      "stage": "repair-edit-error",
+      "round": 200,
+      "error": "SEARCH text not found in tests/test_feature_split_when_change.py (first line: 'import pytest')"
+    },
+    {
+      "t": 1798009668.6,
+      "stage": "audit-fix-reverted",
+      "error": "repair round 200: edits could not be applied"
+    },
+    {
+      "t": 1798009687.5,
+      "stage": "final-validation",
+      "f2p": 15,
+      "p2p": 519,
+      "nop": 0.0,
+      "oracle": 1.0
+    }
+  ],
+  "fail_to_pass": [
+    "tests/test_feature_split_when_change.py::test_split_when_empty_input",
+    "tests/test_feature_split_when_change.py::test_split_when_equivalent_to_list_split_when_iter",
+    "tests/test_feature_split_when_change.py::test_split_when_invalid_key_type",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_basic_numeric_runs",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_callable_key",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_default_identity_key",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_empty_input",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_invalid_key_type",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_key_exception_propagates",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_one_shot_iterable",
+    "tests/test_feature_split_when_change.py::test_split_when_iter_single_element",
+    "tests/test_feature_split_when_change.py::test_split_when_key_exception_propagates",
+    "tests/test_feature_split_when_change.py::test_split_when_new_chunk_on_key_change",
+    "tests/test_feature_split_when_change.py::test_split_when_single_element",
+    "tests/test_feature_split_when_change.py::test_split_when_string_attribute_key"
+  ],
+  "base_new_tests_passing": [],
+  "harbor": {
+    "status": "pass",
+    "lint": {
+      "status": "pass",
+      "findings": []
+    },
+    "agents": {
+      "nop": {
+        "command": "harbor run -p tasks/boltons-split-when-change -a nop -k 1 -o evidence/harbor-jobs/boltons-split-when-change/nop --no-delete -y",
+        "exit_code": 0,
+        "reward": 0.0,
+        "expected": 0.0,
+        "pass": true,
+        "seconds": 44.0,
+        "trials": [
+          {
+            "trial_dir": "evidence/harbor-jobs/boltons-split-when-change/nop/2026-12-23__12-38-08/boltons-split-when-change__3uJrATf",
+            "rewards": {
+              "reward": 0.0
+            },
+            "exception": null
+          }
+        ],
+        "log": "evidence/harbor-jobs/boltons-split-when-change/nop/harbor-cli.log"
+      },
+      "oracle": {
+        "command": "harbor run -p tasks/boltons-split-when-change -a oracle -k 1 -o evidence/harbor-jobs/boltons-split-when-change/oracle --no-delete -y",
+        "exit_code": 0,
+        "reward": 1.0,
+        "expected": 1.0,
+        "pass": true,
+        "seconds": 44.6,
+        "trials": [
+          {
+            "trial_dir": "evidence/harbor-jobs/boltons-split-when-change/oracle/2026-12-23__12-38-52/boltons-split-when-change__ZHhPLjt",
+            "rewards": {
+              "reward": 1.0
+            },
+            "exception": null
+          }
+        ],
+        "log": "evidence/harbor-jobs/boltons-split-when-change/oracle/harbor-cli.log"
+      }
+    }
+  }
+}

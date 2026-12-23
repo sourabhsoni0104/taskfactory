@@ -1,0 +1,82 @@
+diff --git a/boltons/iterutils.py b/boltons/iterutils.py
+index adefc31..2c86091 100644
+--- a/boltons/iterutils.py
++++ b/boltons/iterutils.py
+@@ -867,6 +867,77 @@ def unique_iter(src, key=None):
+     return
+ 
+ 
++def split_when_iter(src, key=None):
++    """Yield lists of consecutive items from *src* where the *key* function
++    returns the same value. A new chunk starts whenever the key changes.
++
++    >>> list(split_when_iter([1, 1, 2, 2, 2, 1]))
++    [[1, 1], [2, 2, 2], [1]]
++
++    *key* defaults to the identity function, but can be a callable or a
++    string attribute name (like :func:`bucketize`).
++
++    >>> from collections import namedtuple
++    >>> Event = namedtuple('Event', 'level msg')
++    >>> evts = [Event('INFO', 'a'), Event('INFO', 'b'), Event('ERROR', 'c'), Event('ERROR', 'd')]
++    >>> list(split_when_iter(evts, key='level'))
++    [[Event(level='INFO', msg='a'), Event(level='INFO', msg='b')], [Event(level='ERROR', msg='c'), Event(level='ERROR', msg='d')]]
++
++    Empty input yields no chunks.
++    """
++    if not is_iterable(src):
++        raise TypeError('expected an iterable')
++    if key is None:
++        def key_func(x): return x
++    elif callable(key):
++        key_func = key
++    elif isinstance(key, str):
++        def key_func(x): return getattr(x, key, x)
++    else:
++        raise TypeError('expected key to be callable or a string, not %r' % type(key))
++
++    src_iter = iter(src)
++    try:
++        first = next(src_iter)
++    except StopIteration:
++        return
++
++    current_key = key_func(first)
++    current_chunk = [first]
++
++    for item in src_iter:
++        item_key = key_func(item)
++        if item_key == current_key:
++            current_chunk.append(item)
++        else:
++            yield current_chunk
++            current_chunk = [item]
++            current_key = item_key
++
++    yield current_chunk
++
++
++def split_when(src, key=None):
++    """Return a list of lists, splitting *src* into chunks whenever the
++    *key* function changes value. Equivalent to ``list(split_when_iter(...))``.
++
++    >>> split_when([1, 1, 2, 2, 2, 1])
++    [[1, 1], [2, 2, 2], [1]]
++
++    *key* defaults to the identity function, but can be a callable or a
++    string attribute name (like :func:`bucketize`).
++
++    >>> from collections import namedtuple
++    >>> Event = namedtuple('Event', 'level msg')
++    >>> evts = [Event('INFO', 'a'), Event('INFO', 'b'), Event('ERROR', 'c'), Event('ERROR', 'd')]
++    >>> split_when(evts, key='level')
++    [[Event(level='INFO', msg='a'), Event(level='INFO', msg='b')], [Event(level='ERROR', msg='c'), Event(level='ERROR', msg='d')]]
++
++    Empty input returns an empty list.
++    """
++    return list(split_when_iter(src, key))
++
++
+ def redundant(src, key=None, groups=False):
+     """The complement of :func:`unique()`.
+ 

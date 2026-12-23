@@ -1,0 +1,193 @@
+{
+  "repo": "mahmoud/boltons",
+  "produced": [
+    {
+      "task_id": "boltons-split-when-change",
+      "archetype": "iteration",
+      "title": "Split iterable when predicate changes",
+      "harbor": "pass",
+      "examples": {
+        "examples": 0,
+        "executed": 0,
+        "corrected": 0
+      },
+      "local_fail_to_pass": 15,
+      "local_pass_to_pass": 519,
+      "oracle_repeats": 3,
+      "base_counts": {
+        "passed": 519,
+        "failed": 15
+      },
+      "oracle_counts": {
+        "passed": 534
+      },
+      "base_suite_seconds": 2.3,
+      "docker": {
+        "image": "taskfactory/boltons-env:4332b35a278d",
+        "fail_to_pass": 15,
+        "pass_to_pass": 519,
+        "f2p_only_local": [],
+        "f2p_only_docker": [],
+        "p2p_only_local": 0,
+        "p2p_only_docker": 0,
+        "base_counts": {
+          "passed": 519,
+          "failed": 15
+        },
+        "oracle_counts": {
+          "passed": 534
+        }
+      },
+      "sim_nop_reward": 0.0,
+      "sim_oracle_reward": 1.0,
+      "fail_to_pass": 15,
+      "pass_to_pass": 519,
+      "new_tests_passing_at_base": 0,
+      "build_seconds": 160.0,
+      "mutation_score": 0.889
+    }
+  ],
+  "failures": [
+    {
+      "archetype": "mappings",
+      "task_id": "boltons-subdict-map",
+      "title": "Add dictutils.subdict_map for transforming values while selecting keys",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "mappings",
+      "task_id": "boltons-deep-merge",
+      "title": "Add deep_merge function for recursive dictionary merging",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; nvidia/nemotron-3.5-super-vl:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 7965+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 7965+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 7965+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "mappings",
+      "task_id": "boltons-omd-rename-keys",
+      "title": "Add rename_keys method to OrderedMultiDict",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: estimated 9770+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 9770+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 9770+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "text",
+      "task_id": "boltons-parse-human-list",
+      "title": "Parse human-readable list back into items",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 5593+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 5593+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 5593+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "text",
+      "task_id": "boltons-mask-secret",
+      "title": "Mask middle of secret string",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: estimated 5335+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 5335+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 5335+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "text",
+      "stage": "ideate",
+      "error": "all providers failed: qwen/qwen3.8-27b: estimated 9808+3200 tokens > limit 7600; openai/gpt-oss-120b: estimated 9808+3200 tokens > limit 7600; openai/gpt-oss-20b: estimated 9808+3200 tokens > limit 7600"
+    }
+  ],
+  "llm_usage": {
+    "calls": 23,
+    "cached": 0,
+    "prompt_tokens": 108095,
+    "completion_tokens": 30208,
+    "by_model": {
+      "nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 21,
+        "cached": 0,
+        "prompt_tokens": 106180,
+        "completion_tokens": 28495
+      },
+      "openai/gpt-oss-20b": {
+        "calls": 2,
+        "cached": 0,
+        "prompt_tokens": 1915,
+        "completion_tokens": 1713
+      }
+    },
+    "by_role": {
+      "ideate": 4,
+      "spec": 6,
+      "code": 8,
+      "tests": 1,
+      "audit": 1,
+      "repair": 3
+    }
+  },
+  "workers": 3,
+  "providers": {
+    "openrouter": {
+      "ideate": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "spec": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "code": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "tests": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "repair": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "audit": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ]
+    },
+    "groq": {
+      "ideate": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "spec": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b"
+      ],
+      "code": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b"
+      ],
+      "tests": [
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "repair": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b"
+      ],
+      "audit": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b"
+      ]
+    }
+  },
+  "seconds": 430.8,
+  "base_suite": {
+    "repo": "mahmoud/boltons",
+    "base_ref": "26.2.0",
+    "base_commit": "4332b35a278d694f30c99881faa61cde695c7a96",
+    "counts": {
+      "passed": 519
+    },
+    "failing": [],
+    "collect_errors": [],
+    "seconds": 4.1,
+    "ok": true
+  }
+}

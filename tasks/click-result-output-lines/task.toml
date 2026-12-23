@@ -22,6 +22,7 @@ difficulty = "easy"
 fail_to_pass_count = 14
 pass_to_pass_count = 2435
 mutation_score = 1.0
+solved_from_statement = true
 generator = "taskfactory 0.1.0"
 generated_on = "2026-11-30"
 

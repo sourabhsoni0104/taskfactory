@@ -1,9 +1,58 @@
 {
-  "repo": "pallets/click",
-  "base_ref": "8.5.1",
-  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "repos": [
+    {
+      "repo": "mahmoud/boltons",
+      "base_ref": "26.2.0",
+      "base_commit": "4332b35a278d694f30c99881faa61cde695c7a96",
+      "counts": {
+        "passed": 519
+      },
+      "ok": true
+    },
+    {
+      "repo": "pallets/click",
+      "base_ref": "8.5.1",
+      "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "counts": {
+        "passed": 2433,
+        "xfailed": 1,
+        "skipped": 25
+      },
+      "ok": true
+    }
+  ],
   "tasks": [
     {
+      "repo": "mahmoud/boltons",
+      "solve_attempts": 0,
+      "solved": null,
+      "solve_mean_reward": null,
+      "solve_models": [],
+      "task_id": "boltons-split-when-change",
+      "title": "Split iterable when predicate changes",
+      "archetype": "iteration",
+      "fail_to_pass": 15,
+      "pass_to_pass": 519,
+      "solution_added_lines": 71,
+      "mutation_score": 0.889,
+      "mutants": "24/27",
+      "harbor_nop": 0.0,
+      "harbor_oracle": 1.0,
+      "harbor_status": "pass",
+      "repair_rounds": 0,
+      "strengthen_rounds": 0,
+      "build_seconds": 160.0,
+      "realism": 5,
+      "clarity": 4
+    },
+    {
+      "repo": "pallets/click",
+      "solve_attempts": 2,
+      "solved": 0,
+      "solve_mean_reward": 0.357,
+      "solve_models": [
+        "openai/gpt-oss-120b"
+      ],
       "task_id": "click-byte-size",
       "title": "ByteSize parameter type",
       "archetype": "param_type",
@@ -22,6 +71,13 @@
       "clarity": 4
     },
     {
+      "repo": "pallets/click",
+      "solve_attempts": 2,
+      "solved": 2,
+      "solve_mean_reward": 1.0,
+      "solve_models": [
+        "openai/gpt-oss-120b"
+      ],
       "task_id": "click-result-output-lines",
       "title": "Add Result.output_lines property for structured output parsing",
       "archetype": "testing_api",
@@ -42,12 +98,22 @@
   ],
   "variation_pairs": [
     {
+      "a": "boltons-split-when-change",
+      "b": "click-byte-size",
+      "jaccard": 0.0
+    },
+    {
+      "a": "boltons-split-when-change",
+      "b": "click-result-output-lines",
+      "jaccard": 0.0
+    },
+    {
       "a": "click-byte-size",
       "b": "click-result-output-lines",
       "jaccard": 0.0
     }
   ],
-  "distinct_archetypes": 2,
+  "distinct_archetypes": 3,
   "failures": [
     {
       "archetype": "param_constraints",
@@ -160,6 +226,46 @@
       "title": "Custom help section ordering",
       "stage": "build",
       "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: empty completion (finish_reason=length); nvidia/nemotron-3.5-super-vl:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 9754+2600 tokens > limit 7600; qwen/qwen3.8-27b: estimated 9754+2600 tokens > limit 7600; openai/gpt-oss-20b: estimated 9754+2600 tokens > limit 7600"
+    },
+    {
+      "archetype": "mappings",
+      "task_id": "boltons-subdict-map",
+      "title": "Add dictutils.subdict_map for transforming values while selecting keys",
+      "stage": "build",
+      "error": "implementation edits could not be applied"
+    },
+    {
+      "archetype": "mappings",
+      "task_id": "boltons-deep-merge",
+      "title": "Add deep_merge function for recursive dictionary merging",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; nvidia/nemotron-3.5-super-vl:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 7965+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 7965+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 7965+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "mappings",
+      "task_id": "boltons-omd-rename-keys",
+      "title": "Add rename_keys method to OrderedMultiDict",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: estimated 9770+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 9770+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 9770+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "text",
+      "task_id": "boltons-parse-human-list",
+      "title": "Parse human-readable list back into items",
+      "stage": "build",
+      "error": "all providers failed: nvidia/nemotron-3-ultra-550b-a55b:free: daily quota exhausted: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_; openai/gpt-oss-120b: estimated 5593+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 5593+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 5593+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "text",
+      "task_id": "boltons-mask-secret",
+      "title": "Mask middle of secret string",
+      "stage": "build",
+      "error": "all providers failed: openai/gpt-oss-120b: estimated 5335+3000 tokens > limit 7600; qwen/qwen3.8-27b: estimated 5335+3000 tokens > limit 7600; openai/gpt-oss-20b: estimated 5335+3000 tokens > limit 7600"
+    },
+    {
+      "archetype": "text",
+      "stage": "ideate",
+      "error": "all providers failed: qwen/qwen3.8-27b: estimated 9808+3200 tokens > limit 7600; openai/gpt-oss-120b: estimated 9808+3200 tokens > limit 7600; openai/gpt-oss-20b: estimated 9808+3200 tokens > limit 7600"
     }
   ]
 }

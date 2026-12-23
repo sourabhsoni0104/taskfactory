@@ -1,0 +1,47 @@
+schema_version = "1.4"
+
+[task]
+name = "taskfactory/boltons-split-when-change"
+version = "1.0.0"
+description = "Split iterable when predicate changes"
+authors = [{ name = "taskfactory" }]
+keywords = ["boltons", "python", "feature-development", "iteration"]
+
+[metadata]
+repo = "mahmoud/boltons"
+repo_url = "https://github.com/mahmoud/boltons"
+base_commit = "4332b35a278d694f30c99881faa61cde695c7a96"
+base_ref = "26.2.0"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "feature-development"
+feature_kind = "new-feature"
+archetype = "iteration"
+difficulty = "easy"
+fail_to_pass_count = 15
+pass_to_pass_count = 519
+mutation_score = 0.889
+solved_from_statement = true
+generator = "taskfactory 0.1.0"
+generated_on = "2026-12-23"
+
+[verifier]
+timeout_sec = 900.0
+# Grade in a fresh container built from environment/ (pristine base commit).
+environment_mode = "separate"
+
+# Snapshot the agent's repository changes as a patch; Harbor carries /logs/artifacts
+# into the verifier container, where tests/test.sh applies it.
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary 4332b35a278d694f30c99881faa61cde695c7a96 -- . ':(exclude)**/__pycache__/**' ':(exclude)*.egg-info/**' ':(exclude).pytest_cache/**' > /logs/artifacts/agent.patch"
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+workdir = "/app"

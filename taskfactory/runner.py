@@ -54,7 +54,7 @@ def run_pytest(cfg: Config, ws: Path, py: Path, targets: list[str] | None = None
     env.pop("PYTHONHOME", None)
     env["TF_OUTCOMES"] = out_path
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    env["PYTHONPATH"] = os.pathsep.join([str(TEMPLATES), str(ws / "src")])
+    env["PYTHONPATH"] = os.pathsep.join([str(TEMPLATES), str(ws / cfg.repo["import_root"])])
     env["COLUMNS"] = "80"
     env.pop("FORCE_COLOR", None)
     env.pop("NO_COLOR", None)

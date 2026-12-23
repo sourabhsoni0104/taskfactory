@@ -4,8 +4,7 @@ How `taskfactory` works and why. For installation and commands see the [README](
 
 ## 1. What the factory does
 
-`taskfactory` reads a local clone of **pallets/click** pinned at release **8.5.1**
-(`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) and produces Harbor 0.25 task packages that each ask a
+`taskfactory` reads a local clone of a library pinned at a release and produces Harbor 0.25 task packages that each ask a
 coding agent to implement a **new feature** (or an opt-in change to existing behaviour). It is a loop,
 not a one-off script: every run plans N slots, fills each slot with an idea that survives all gates,
 and records every accepted and rejected idea in a ledger so later runs do not repeat them.
@@ -19,7 +18,11 @@ The central design decision: **models propose, deterministic code decides.** Fre
 write ideas, specs, patches and tests; whether a task ships is decided only by executed checks.
 That is what makes small free models usable.
 
-## 2. Repository and base commit
+## 2. Repositories and base commits
+
+Everything specific to a library lives in a profile, `repos/<name>.toml`; the shared code names none (a unit test
+enforces this). There are two: click 8.5.1, described below, and boltons 26.2.0 (`4332b35a278d`, 519 tests in
+about 2 s), whose independent modules keep prompts small enough for the tightest free tiers.
 
 | | |
 |---|---|
@@ -34,7 +37,7 @@ Its public API (parameter types, options, groups, help rendering, testing utilit
 independent behavioural axes, which is what the variation strategy needs.
 
 `setup` verifies that the tag points at the configured commit and that the suite is green before
-anything is generated (`evidence/base_suite.json`). The task image also re-runs the suite at build
+anything is generated (`evidence/base_suite/`). The task image also re-runs the suite at build
 time, so a package can never be built on a red base.
 
 ## 3. Pipeline stages
@@ -51,8 +54,9 @@ time, so a package can never be built on a red base.
 | 8 | Mutation testing of the reference patch | no | score ≥ 0.6, else test strengthening (≤2 rounds) |
 | 9 | Execute the instruction's examples on the oracle | no | claimed output replaced by real output |
 | 10 | Audit: asserted literals vs statement, solution leakage, model review | partly | unstated requirements are written into the statement (1 round) |
-| 11 | Final classification in the Linux task image, oracle repeated | no | F2P ≥ 4, no flaky tests, simulated nop 0.0 and oracle 1.0 |
-| 12 | Package + Harbor matrix (`harbor run -a nop` / `-a oracle`) | no | nop reward 0.0, oracle reward 1.0 |
+| 11 | Fairness: a fresh solution from the statement alone faces the hidden tests | yes | failures make the statement explicit or relax the test (≤2 rounds) |
+| 12 | Final classification in the Linux task image, oracle repeated | no | F2P ≥ 4, no flaky tests, simulated nop 0.0 and oracle 1.0 |
+| 13 | Package + Harbor matrix (`harbor run -a nop` / `-a oracle`) | no | nop reward 0.0, oracle reward 1.0 |
 
 Converge gate (stage 7):
 * every hidden test passes with the reference patch;
@@ -69,7 +73,7 @@ and ambiguous rules are clarified in the statement.
 
 Variation is designed in, not hoped for:
 
-1. **Archetypes** (`taskfactory/archetypes.py`) are eight behavioural axes of click, each with its
+1. **Archetypes** (in the profile) are behavioural axes of the library. For click there are eight, each with its
    owning modules and anchor symbols: new parameter types, cross-parameter constraints, help
    rendering, sub-command dispatch, testing utilities, terminal UI, value sources (env vars and
    defaults) and shell completion. A run of five tasks draws five different archetypes, so tasks
@@ -107,6 +111,13 @@ also restores `tests/` and `pyproject.toml` from the base commit and removes unt
 edit site-packages, or uninstall pytest to influence its grade. The packages pass `harbor lint`
 with its default rules, which include the separate-verifier rule.
 
+**Fairness.** The solution and the tests go through the same repair loop, so they can converge on a rule that the
+statement never states, and every other gate still passes. Stage 11 has a model implement the feature from
+`instruction.md` and base source only. The tests it fails go to the repair model, which must either state the
+missing rule or relax the test, and may not touch the implementation. If tests change, mutation testing runs again.
+A task that stays unsolved is kept, since it may simply be hard, and is marked `solved_from_statement = false`.
+`taskfactory solve` runs the same check on finished packages, preferably with a model other than the author.
+
 **Docker classification** runs with `--network none`, which demonstrates that no test needs
 network access.
 
@@ -124,7 +135,7 @@ first probe run showed why: the model wrote `Error: Invalid duration format.`, w
 `Usage: …` and `Error: Invalid value for '--timeout': Invalid duration format.`
 
 **Hidden-requirement audit.** Every string literal used in an assertion must appear in the statement
-or in the base source; otherwise the statement is amended. A model review also scores realism and
+(filled-in message templates count), in the base source, or be defined by the test itself; otherwise the statement is amended. A model review also scores realism and
 clarity, lists hidden requirements and flags bug fixes (a bug fix rejects the task).
 
 ## 6. Models and tools
@@ -138,14 +149,14 @@ clarity, lists hidden requirements and flags bug fixes (a bug fix rejects the ta
 | audit | gpt-oss-20b → qwen3.8-27b | cheap reviewer |
 
 OpenRouter's free models (`nvidia/nemotron-3-ultra-550b-a55b:free`, fallback `nemotron-3.5-super-vl:free`)
-are configured as the primary provider, with Groq as fallback; Mistral is supported the same way. The two
-sample tasks currently in `tasks/` were generated with the Groq models above. NVIDIA NIM was evaluated and dropped: on its free endpoint Kimi K3.1 Pro
+are configured as the primary provider, with Groq as fallback; Mistral is supported the same way but now needs a paid
+plan. The click samples were generated with the Groq models above and the boltons sample with Nemotron. NVIDIA NIM was evaluated and dropped: on its free endpoint Kimi K3.1 Pro
 needed about 380 s per answer and Mistral Large 4 often returned empty content.
 
 Free-tier engineering: Groq's free tier allows 8 000 tokens per minute per model, counting prompt
 plus completion. The client keeps a rolling 60-second token window per model, sizes every prompt
 to the primary provider's per-request budget (`char_budget`), skips a model whose daily quota is
-exhausted, sets `reasoning_effort` for gpt-oss and hides qwen's reasoning, and caches every answer
+exhausted, sizes prompts again when a provider's quota runs out, and caches every answer
 on disk keyed by model and prompt. Interrupted runs therefore resume for free, and a rerun is
 reproducible.
 
@@ -177,7 +188,8 @@ git (worktrees per task, patches), pytest 9.2 (click's runner).
 
 ## 9. Failure cases and fixes found while building
 
-Everything below was fixed in the factory's code, never by editing a generated package by hand.
+Everything below was fixed in the factory's code. One package was also corrected by hand: the statement of
+`click-byte-size`, generated before the fairness check existed, gained the two rules that check found missing.
 
 | Observation | Fix in the factory |
 |---|---|
@@ -191,7 +203,11 @@ Everything below was fixed in the factory's code, never by editing a generated p
 | NVIDIA NIM free endpoint: minutes per answer, dropped idle connections | streaming support added, then NIM dropped for Groq |
 | Groq free tier: gpt-oss-120b daily token quota (~160k) exhausted after 2 tasks | slot failures recorded; run resumable next day from the answer cache |
 | click's core-module areas need more context than Groq's 8k-token requests | OpenRouter provider with 32k-token requests added |
-| Nemotron spent its whole budget on hidden reasoning (empty answers) | low reasoning effort; one retry with double budget on truncation |
+| Nemotron spent its budget on hidden reasoning (empty answers) | reasoning turned off: 30 s instead of 164 s for the same request, with equally valid edits |
+| tests relied on rules the statement never gave | fairness check (stage 11) |
+| models guessed at `__all__` and re-exports they were never shown | both are always included in the source excerpts |
+| a failed SEARCH was retried blindly | the error quotes the closest real lines |
+| qwen answered edit requests with tool calls | not used for code; prompts say that there are no tools |
 | an instruction example claimed output click never prints | examples executed against the oracle |
 | repair answers in unified-diff and V4A patch dialects | parser accepts both, with unit tests |
 | model named a type `DurationParamType` and appended imports at file end | style rules in the ideation and implementation prompts |

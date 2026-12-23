@@ -9,7 +9,7 @@
     "f2p_total": 14,
     "p2p_failing": [],
     "p2p_total": 2435,
-    "seconds": 5.0
+    "seconds": 4.9
   },
   "oracle": {
     "reward": 1.0,
@@ -17,7 +17,7 @@
     "f2p_total": 14,
     "p2p_failing": [],
     "p2p_total": 2435,
-    "seconds": 5.1
+    "seconds": 4.6
   },
   "mutation": {
     "generated": 3,

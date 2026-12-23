@@ -14,8 +14,6 @@ from .log import log
 from .prompts import IDEATE_SYSTEM, IDEATE_USER
 from .repomap import RepoMap
 
-LIB_DESC = {"pallets/click": "a toolkit for composable command-line interfaces"}
-
 
 def code_identifiers(text: str) -> set[str]:
     """Every identifier used in Python source: names, attributes, defs, args, keywords."""
@@ -42,7 +40,7 @@ def code_identifiers(text: str) -> set[str]:
 
 def _tokens(s: str) -> set[str]:
     stop = {"a", "an", "the", "to", "for", "of", "and", "or", "in", "on", "with", "add", "support", "new", "option",
-            "options", "click", "allow", "command", "commands"}
+            "options", "allow", "command", "commands"}
     return {t for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in stop and len(t) > 2}
 
 
@@ -66,7 +64,7 @@ def build_novelty_context(cfg: Config, repomap: RepoMap, upstream: dict[str, str
     for name, text in upstream.items():
         if name.endswith(".py"):
             up_ids |= code_identifiers(text)
-    return NoveltyContext(base_ids, up_ids - base_ids, upstream.get("CHANGES.md", ""), ledger)
+    return NoveltyContext(base_ids, up_ids - base_ids, upstream.get(cfg.repo["changelog"], ""), ledger)
 
 
 def novelty_problems(idea: dict, ctx: NoveltyContext, arch: Archetype) -> list[str]:
@@ -107,7 +105,7 @@ def ideate(cfg: Config, llm: LLM, repomap: RepoMap, arch: Archetype, ctx: Novelt
            attempt: int = 0, extra_ledger: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     # prompt parts are sized to the tightest provider's per-request token limit
     """Return (accepted, rejected) candidates for one archetype slot."""
-    system = IDEATE_SYSTEM.format(repo=cfg.repo["name"], lib_desc=LIB_DESC.get(cfg.repo["name"], "a library"))
+    system = IDEATE_SYSTEM.format(repo=cfg.repo["name"], lib_desc=cfg.repo["description"], naming=cfg.prompts["naming"])
     room = llm.char_budget("ideate") - len(system) - len(IDEATE_USER) - len(arch.guidance) - 300
     files = [f for f in arch.files if f in repomap.files]
     outline = "\n\n".join(repomap.outline(f, max(800, int(room * 0.28) // max(1, len(files)))) for f in files)
@@ -118,7 +116,7 @@ def ideate(cfg: Config, llm: LLM, repomap: RepoMap, arch: Archetype, ctx: Novelt
     user = IDEATE_USER.format(
         base_ref=cfg.repo["base_ref"], repo=cfg.repo["name"], arch_title=arch.title, arch_guidance=arch.guidance,
         arch_examples="; ".join(arch.examples), changelog=changelog, ledger=ledger_txt,
-        outline=outline, excerpts=excerpts, n=n,
+        outline=outline, excerpts=excerpts, n=n, api_example=cfg.prompts["api_example"],
     )
     data = llm.chat_json("ideate", system, user, temperature=0.8, salt=f"{arch.key}-{attempt}")
     cands = data.get("candidates", data if isinstance(data, list) else [])

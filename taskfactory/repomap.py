@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import ast
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -98,15 +100,16 @@ class RepoMap:
         return text if len(text) <= max_chars else text[:max_chars] + "\n# ... (truncated)"
 
     def find(self, name: str) -> list[Symbol]:
-        name = name.strip()
+        name = full = name.strip()
         if "::" in name:
             name = name.split("::", 1)[1]
         if ":" in name:
             name = name.split(":", 1)[1]
-        name = name.removeprefix("click.")
+        while name not in self.symbols and "." in name:  # drop leading package/module names
+            name = name.split(".", 1)[1]
         if name in self.symbols:
             return self.symbols[name]
-        tail = name.split(".")[-1]
+        tail = full.split(".")[-1]
         hits = [s for syms in self.symbols.values() for s in syms if s.qualname.split(".")[-1] == tail]
         return hits[:3]
 
@@ -116,8 +119,31 @@ class RepoMap:
         b = min(len(lines), sym.end + context)
         return "\n".join(lines[a:b])
 
-    def excerpts_for(self, names: list[str], budget_chars: int = 60000) -> str:
-        """Verbatim source for the named symbols, merged per file, within a size budget."""
+    def _all_spans(self, rel: str) -> list[tuple[int, int]]:
+        try:
+            tree = ast.parse(self.files[rel])
+        except SyntaxError:
+            return []
+        return [(n.lineno, n.end_lineno or n.lineno) for n in tree.body if isinstance(n, (ast.Assign, ast.AugAssign))
+                and any(isinstance(t, ast.Name) and t.id == "__all__"
+                        for t in (n.targets if isinstance(n, ast.Assign) else [n.target]))]
+
+    def _related_imports(self, rel: str, others: set[str]) -> str:
+        """Import lines of `rel` that mention the given modules: where a re-export of a new name belongs."""
+        stems = {Path(o).stem for o in others}
+        lines = self.files[rel].splitlines()
+        hits = [i for i, ln in enumerate(lines) if (m := re.match(r"from \.*([\w.]*) import ", ln))
+                and m.group(1).split(".")[-1] in stems]
+        if not hits:
+            return ""
+        a, b = hits[0], hits[-1]
+        return f"===== FILE: {rel} (lines {a + 1}-{b + 1}) =====\n" + "\n".join(lines[a : b + 1])
+
+    def excerpts_for(self, names: list[str], budget_chars: int = 60000, files: Sequence[str] = ()) -> str:
+        """Verbatim source for the named symbols, merged per file, within a size budget.
+
+        `files` are modules the feature may touch. One without a named symbol (typically a package's __init__) is
+        represented by its import lines for the others, so that models do not have to guess its contents."""
         spans: dict[str, list[tuple[int, int]]] = {}
         for n in names:
             for s in self.find(n):
@@ -129,8 +155,10 @@ class RepoMap:
                         spans[s.file].append((sub.start, sub.end))
                 else:
                     spans.setdefault(s.file, []).append((s.start, s.end))
-        chunks = []
-        used = 0
+        for rel, ranges in spans.items():  # a new public name usually has to be added to __all__
+            ranges.extend(self._all_spans(rel))
+        chunks = [c for f in files if f in self.files and f not in spans and (c := self._related_imports(f, set(spans)))]
+        used = sum(map(len, chunks))
         for rel, ranges in spans.items():
             ranges.sort()
             merged: list[list[int]] = []

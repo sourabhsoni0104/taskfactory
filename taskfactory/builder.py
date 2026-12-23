@@ -7,6 +7,7 @@ import json
 import py_compile
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -19,11 +20,11 @@ from .ideate import spec_text
 from .llm import LLM, LLMError
 from .log import log
 from .mutation import added_lines, run_mutation, survivor_diff
-from .prompts import (AUDIT_SYSTEM, AUDIT_USER, IMPLEMENT_SYSTEM, IMPLEMENT_USER, INSTRUCTION_SYSTEM,
-                      INSTRUCTION_USER, REPAIR_SYSTEM, REPAIR_USER, STRENGTHEN_USER, TESTS_SYSTEM, TESTS_USER)
+from .prompts import (AUDIT_SYSTEM, AUDIT_USER, INSTRUCTION_SYSTEM, INSTRUCTION_USER, REPAIR_SYSTEM, REPAIR_USER, STRENGTHEN_USER, TESTS_SYSTEM, TESTS_USER)
 from .repo import diff_paths, new_workspace, reset_workspace
 from .repomap import RepoMap
 from .runner import PASSING, RunResult, failure_report, run_state
+from .solve import independent_patch, solver_prompt, solver_system
 
 INSTR = "INSTRUCTION.md"
 
@@ -50,6 +51,7 @@ class Build:
     events: list[dict] = field(default_factory=list)
     stats: dict = field(default_factory=dict)
     audit_examples: dict = field(default_factory=dict)
+    fairness: dict = field(default_factory=dict)
 
     def event(self, stage: str, **kw) -> None:
         self.events.append({"t": round(time.time(), 1), "stage": stage, **kw})
@@ -108,6 +110,7 @@ class Builder:
         self.mut_min = float(f.get("mutation_min_score", 0.6))
         self.mut_max = int(f.get("mutation_max_mutants", 40))
         self.oracle_repeats = int(f.get("oracle_repeats", 3))
+        self.fair_rounds = int(f.get("fairness_rounds", 2))
         self.src = cfg.repo["source_dir"].rstrip("/")
         self.tests_dir = cfg.repo["tests_dir"].rstrip("/")
 
@@ -115,6 +118,16 @@ class Builder:
     def _ctx(self, b: Build) -> dict:
         return {"repo": self.cfg.repo["name"], "base_ref": self.cfg.repo["base_ref"], "source_dir": self.src,
                 "test_path": b.test_path}
+
+    def _ask(self, role: str, system: str, make_user: Callable[[], str], **kw) -> str:
+        """Ask a model; if a provider ran out of quota on the way, rebuild the prompt to fit the next one and retry."""
+        budget = self.llm.char_budget(role)
+        try:
+            return self.llm.chat(role, system, make_user(), **kw)
+        except LLMError:
+            if self.llm.char_budget(role) >= budget:
+                raise
+            return self.llm.chat(role, system, make_user(), **kw)
 
     def _ws_map(self, b: Build) -> RepoMap:
         return RepoMap(b.ws, self.src)
@@ -136,7 +149,7 @@ class Builder:
         return out
 
     def _excerpts(self, b: Build, budget: int = 45000) -> str:
-        return self._ws_map(b).excerpts_for(self._symbols_for(b), budget_chars=budget)
+        return self._ws_map(b).excerpts_for(self._symbols_for(b), budget_chars=budget, files=b.arch.files)
 
     def _outline(self, b: Build, budget: int = 5000) -> str:
         wm = self._ws_map(b)
@@ -228,18 +241,19 @@ class Builder:
     # ------------------------------------------------------------- stages
     def write_instruction(self, b: Build) -> None:
         text = self.llm.chat("spec", INSTRUCTION_SYSTEM,
-                             INSTRUCTION_USER.format(spec=spec_text(b.idea), **self._ctx(b)), temperature=0.3)
+                             INSTRUCTION_USER.format(spec=spec_text(b.idea), errors=self.cfg.prompts["errors"], **self._ctx(b)), temperature=0.3)
         b.instruction = dedupe_sections(_strip_md_fence(text))
         b.event("instruction", chars=len(b.instruction))
 
     def implement(self, b: Build) -> None:
-        room = self.llm.char_budget("code") - len(IMPLEMENT_SYSTEM) - len(IMPLEMENT_USER) - len(b.instruction) - 400
-        outline = self._outline(b, min(2500, max(800, room // 5)))
-        excerpts = self._excerpts(b, max(2500, room - len(outline)))
-        base_user = IMPLEMENT_USER.format(instruction=b.instruction, excerpts=excerpts, outline=outline)
+        def user(feedback: str) -> str:
+            return solver_prompt(self.cfg, self.llm, b.instruction, lambda n: self._outline(b, n),
+                                 lambda n: self._excerpts(b, n), feedback)
+
         feedback = ""
         for attempt in range(4):
-            text = self.llm.chat("code", IMPLEMENT_SYSTEM, base_user + feedback, temperature=0.2, salt=f"impl{attempt}")
+            text = self._ask("code", solver_system(self.cfg), lambda fb=feedback: user(fb), temperature=0.2,
+                             salt=f"impl{attempt}")
             try:
                 touched = self._apply_model_edits(b, text, allow_src=True, allow_tests=False, allow_instr=False)
             except EditError as exc:
@@ -256,7 +270,8 @@ class Builder:
 
     def write_tests(self, b: Build) -> None:
         style = self._style_example()
-        user = TESTS_USER.format(instruction=b.instruction, style_example=style, min_tests=8, max_tests=14, **self._ctx(b))
+        user = TESTS_USER.format(instruction=b.instruction, style_example=style, min_tests=8, max_tests=14,
+                                 conventions=self.cfg.prompts["tests"].strip(), **self._ctx(b))
         feedback = ""
         for attempt in range(3):
             code = extract_code(self.llm.chat("tests", TESTS_SYSTEM, user + feedback, temperature=0.3, salt=f"t{attempt}"))
@@ -277,7 +292,7 @@ class Builder:
         raise BuildFailed("could not obtain a valid test module")
 
     def _style_example(self) -> str:
-        p = self.cfg.base_dir / self.tests_dir / "test_options.py"
+        p = self.cfg.base_dir / self.cfg.repo["style_example"]
         text = p.read_text() if p.is_file() else ""
         return _fit("\n".join(text.splitlines()[:40]), 1200)
 
@@ -317,18 +332,23 @@ class Builder:
 
     def repair(self, b: Build, problem: str, round_no: int, allow_src: bool = True, prompt: str | None = None) -> None:
         self._materialise(b)
-        if prompt is None:
-            room = self.llm.char_budget("repair") - len(REPAIR_SYSTEM) - len(REPAIR_USER) - 300
+
+        def default_prompt(feedback: str) -> str:
+            room = self.llm.char_budget("repair") - len(feedback) - len(REPAIR_SYSTEM) - len(REPAIR_USER) - 300
             failing = _test_names(re.findall(r"(tests/[\w/]+\.py::[\w\[\]\-\.]+)", problem))
-            prompt = REPAIR_USER.format(
+            return REPAIR_USER.format(
                 instruction=_fit(b.instruction, int(room * 0.30)),
                 regions=self._regions(b, int(room * 0.28)),
                 tests=self._tests_excerpt(b, failing or None, int(room * 0.24)),
                 problem=_fit(problem, int(room * 0.18)), **self._ctx(b))
+
+        def user(feedback: str) -> str:
+            return (prompt if prompt is not None else default_prompt(feedback)) + feedback
+
         feedback = ""
         for attempt in range(3):
-            text = self.llm.chat("repair", REPAIR_SYSTEM, prompt + feedback, temperature=0.2,
-                                 salt=f"r{round_no}-{attempt}")
+            text = self._ask("repair", REPAIR_SYSTEM, lambda fb=feedback: user(fb), temperature=0.2,
+                             salt=f"r{round_no}-{attempt}")
             try:
                 touched = self._apply_model_edits(b, text, allow_src=allow_src, allow_tests=True, allow_instr=True)
                 diag = text.split("DIAGNOSIS:", 1)[-1].split("FILE:", 1)[0].strip()[:400] if "DIAGNOSIS" in text else ""
@@ -439,6 +459,52 @@ class Builder:
         if nop_reward != 0.0 or oracle_reward != 1.0:
             raise BuildFailed(f"local reward simulation off: nop={nop_reward} oracle={oracle_reward}")
 
+    def _mutate(self, b: Build) -> dict:
+        f2p = self.evaluate(b)[1]["f2p"]
+        return run_mutation(self.cfg, b.ws, self.py, solution_patch=b.solution_patch, test_files={b.test_path: b.tests},
+                            f2p=f2p, max_mutants=self.mut_max)
+
+    def fairness(self, b: Build) -> None:
+        """Have an independent attempt, written from the statement alone, face the hidden tests.
+
+        The reference solution and the tests were repaired together, so they can agree on something the statement
+        never says. An implementation that never saw either exposes that: tests it fails are either relaxed or the
+        statement is made explicit. An unsolved task is kept, because it may simply be hard, but it is labelled.
+        """
+        ws = new_workspace(self.cfg, f"_solve-{b.task_id}")
+        tf_path, history = b.test_path, []
+        for r in range(self.fair_rounds + 1):
+            try:
+                patch, model = independent_patch(self.cfg, self.llm, ws, self.repomap, b.arch, b.instruction, f"fair{r}")
+            except (LLMError, EditError) as exc:
+                history.append({"error": str(exc)[:200]})
+                b.event("fairness", round=r, error=str(exc)[:200])
+                if isinstance(exc, LLMError):
+                    break
+                continue
+            res = run_state(self.cfg, ws, self.py, solution_patch=patch, test_files={tf_path: b.tests}, targets=[tf_path])
+            ids = self.evaluate(b)[1]["new_ids"]
+            failing = [n for n in ids if not res.passed(n)]
+            history.append({"model": model, "tests": len(ids), "failing": failing})
+            b.event("fairness", round=r, model=model, passed=len(ids) - len(failing), tests=len(ids))
+            if not failing or r == self.fair_rounds:
+                break
+            snapshot = (b.instruction, b.tests, b.solution_patch)
+            problem = ("Another engineer implemented the feature from the task statement alone, without seeing the tests. "
+                       "Their version fails the tests below. For each failure decide: if the test needs something the "
+                       "statement does not say (a signature, default argument, call style, exact text or ordering), state "
+                       "it in INSTRUCTION.md or relax the test. If the statement is already clear and they simply made a "
+                       "mistake, leave that test alone. Do not change the implementation.\n"
+                       + failure_report(res, failing, 4000))
+            try:
+                self.repair(b, problem, round_no=300 + r, allow_src=False)
+                self.converge(b, 2, allow_src=False)
+            except (BuildFailed, LLMError) as exc:
+                b.event("fairness-fix-reverted", error=str(exc)[:200])
+                b.instruction, b.tests, b.solution_patch = snapshot
+                break
+        b.fairness = {"solved": any("failing" in h and not h["failing"] for h in history), "attempts": history}
+
     # --------------------------------------------------------------- main
     def build(self, arch: Archetype, idea: dict, task_id: str) -> Build:
         test_path = f"{self.tests_dir}/test_feature_{task_id.split('-', 1)[-1].replace('-', '_')}.py"
@@ -453,9 +519,7 @@ class Builder:
 
         # mutation-driven test strengthening
         for s_round in range(3):
-            detail = self.evaluate(b)[1]
-            mut = run_mutation(self.cfg, b.ws, self.py, solution_patch=b.solution_patch, test_files={b.test_path: b.tests},
-                               f2p=detail["f2p"], max_mutants=self.mut_max)
+            mut = self._mutate(b)
             survivors = mut.pop("survivors")
             b.mutation = mut
             b.event("mutation", round=s_round, score=mut["score"], killed=mut["killed"], evaluated=mut["evaluated"])
@@ -474,7 +538,7 @@ class Builder:
 
         # execute the instruction's examples against the reference solution; real output replaces claims
         self._materialise(b)
-        corrected, ex_report = verify_examples(b.instruction, b.ws / self.src.split("/")[0], self.py)
+        corrected, ex_report = verify_examples(b.instruction, b.ws / self.cfg.repo["import_root"], self.py)
         b.stats["examples"] = {k: ex_report[k] for k in ("examples", "executed", "corrected")}
         b.audit_examples = ex_report
         if corrected != b.instruction:
@@ -506,6 +570,16 @@ class Builder:
                 b.instruction, b.tests, b.solution_patch = snapshot
                 break
 
+        if self.fair_rounds >= 0:
+            before = b.tests
+            self.fairness(b)
+            if b.tests != before:  # relaxed tests must still catch injected bugs
+                mut = self._mutate(b)
+                mut.pop("survivors")
+                b.mutation = mut
+                b.event("mutation", round="after-fairness", score=mut["score"], killed=mut["killed"], evaluated=mut["evaluated"])
+                if mut["score"] is not None and mut["score"] < self.mut_min:
+                    raise BuildFailed(f"mutation score {mut['score']} below {self.mut_min} after relaxing unfair tests")
         self.final_validation(b)
         b.stats["build_seconds"] = round(time.time() - t0, 1)
         return b

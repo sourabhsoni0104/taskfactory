@@ -82,7 +82,7 @@ _THINK = re.compile(r"<think>.*?</think>\s*", re.S)
 
 
 class LLM:
-    def __init__(self, cfg: Config, offline: bool = False):
+    def __init__(self, cfg: Config, offline: bool = False, providers: list[str] | None = None):
         self.cfg = cfg
         self.offline = offline or os.environ.get("TF_OFFLINE") == "1"
         llm = cfg.llm
@@ -93,7 +93,10 @@ class LLM:
         self.cpt = float(llm.get("chars_per_token", 3.2))
         self.role_max_tokens: dict[str, int] = dict(llm.get("max_tokens", {}))
         self.providers: list[tuple[str, dict[str, Any]]] = []
-        for name in llm.get("providers", []):
+        wanted = providers or llm.get("providers", [])
+        if unknown := sorted(set(wanted) - set(llm["models"])):
+            raise SystemExit(f"unknown providers {unknown}; choose from {sorted(llm['models'])}")
+        for name in wanted:
             pcfg = llm["models"][name]
             if os.environ.get(pcfg["key_env"]):
                 self.providers.append((name, pcfg))
@@ -121,16 +124,18 @@ class LLM:
         return self.providers or [(n, self.cfg.llm["models"][n]) for n in self.cfg.llm.get("providers", [])]
 
     def char_budget(self, role: str) -> int:
-        """Characters of prompt the primary (first active) provider accepts for this role.
-        Fallback providers with a smaller limit reject oversized prompts and are skipped."""
+        """Characters of prompt accepted by the provider that will answer next: the first whose daily quota for this
+        role is not used up. Fallback providers with a smaller limit reject larger prompts and are skipped."""
         chain = self._chain()
+        chain = [c for c in chain if not set(_models(c[1], role)) <= self._exhausted] or chain
         pcfg = chain[0][1] if chain else {}
         limit = int(pcfg.get("request_token_limit", 32000))
         return max(2000, int((limit - self.max_tokens(role, pcfg) - 150) * self.cpt))
 
     # ------------------------------------------------------------------ calls
     def chat(self, role: str, system: str, user: str, *, json_mode: bool = False, temperature: float | None = None,
-             max_tokens: int | None = None, salt: str = "") -> str:
+             max_tokens: int | None = None, salt: str = "", meta: dict | None = None) -> str:
+        """One answer from the first model in the chain that gives a complete one; `meta` receives the model name."""
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         temp = self.temperature if temperature is None else temperature
         errors: list[str] = []
@@ -143,6 +148,8 @@ class LLM:
                 if cached is not None:
                     with self._lock:
                         self.usage.add(model, role, cached.get("usage", {}), cached=True)
+                    if meta is not None:
+                        meta["model"] = model
                     return cached["content"]
         if self.offline:
             raise LLMError(f"offline and no cached answer for role {role}")
@@ -179,6 +186,8 @@ class LLM:
                                       "usage": usage})
                 with self._lock:
                     self.usage.add(model, role, usage, cached=False)
+                if meta is not None:
+                    meta["model"] = model
                 return content
         raise LLMError("all providers failed: " + "; ".join(errors)[-1500:])
 
@@ -222,11 +231,12 @@ class LLM:
         if json_mode:
             body["response_format"] = {"type": "json_object"}
         if "gpt-oss" in model or name == "nvidia":
-            body["reasoning_effort"] = "medium" if role in ("code", "repair") else "low"
+            body["reasoning_effort"] = pcfg.get("reasoning", "medium" if role in ("code", "repair") else "low")
         elif "qwen3" in model and name == "groq":
             body["reasoning_format"] = "hidden"
         elif name == "openrouter":
-            body["reasoning"] = {"effort": "low"}
+            effort = pcfg.get("reasoning", "low")
+            body["reasoning"] = {"enabled": False} if effort == "off" else {"effort": effort}
         prompt_est = self._estimate(messages)
         limit = int(pcfg.get("request_token_limit", 10**9))
         if prompt_est + mtok > limit:

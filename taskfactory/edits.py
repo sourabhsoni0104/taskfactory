@@ -20,6 +20,7 @@ Whole-file content may instead be given as:
 
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -211,6 +212,28 @@ def _find(haystack: str, needle: str) -> tuple[int, int] | None:
     return a, b
 
 
+def _closest(haystack: str, needle: str, context: int = 2, limit: int = 30) -> str:
+    """The real lines most like a failed SEARCH, so that a retry can copy them instead of guessing again."""
+    h_lines = haystack.splitlines()
+    index: dict[str, list[int]] = {}
+    for i, line in enumerate(h_lines):
+        index.setdefault(line.strip(), []).append(i)
+    wanted = [ln.strip() for ln in needle.splitlines() if ln.strip()]
+    votes: dict[int, float] = {}
+    for k, line in enumerate(wanted):
+        close = [line] if line in index else difflib.get_close_matches(line, index, n=2, cutoff=0.5)
+        if not close:  # one long line, of which the model wrote only the beginning
+            close = [h for h in index if len(line) >= 6 and h.startswith(line)][:2]
+        for match in close:
+            for i in index[match][:20]:
+                votes[i - k] = votes.get(i - k, 0) + min(len(line), 40)
+    if not votes:
+        return ""
+    start = max(0, max(votes, key=lambda i: (votes[i], -i)))
+    a, b = max(0, start - context), min(len(h_lines), start + min(len(wanted), limit) + context)
+    return f"\nThe closest actual lines in the file ({a + 1}-{b}) are:\n" + "\n".join(h_lines[a:b])[:1500] + "\n"
+
+
 def _reindent(replace: str, original: str, search: str) -> str:
     """If the model dropped/added a uniform indent, shift REPLACE to match the file."""
     def lead(s: str) -> int | None:
@@ -249,6 +272,8 @@ def apply_edits(root: Path, edits: list[Edit], allowed: callable | None = None,
         return p.read_text() if p.is_file() else None
 
     for e in edits:
+        if not e.whole and e.search.strip() and e.search == e.replace:
+            continue  # models pad answers with edits that change nothing; a mismatch there must not sink the rest
         path = e.path.strip()
         while path.startswith("./"):
             path = path[2:]
@@ -269,7 +294,7 @@ def apply_edits(root: Path, edits: list[Edit], allowed: callable | None = None,
             span = _find(current, e.search)
             if span is None:
                 snippet = e.search.strip().splitlines()[0][:100] if e.search.strip() else ""
-                raise EditError(f"SEARCH text not found in {path} (first line: {snippet!r})")
+                raise EditError(f"SEARCH text not found in {path} (first line: {snippet!r}){_closest(current, e.search)}")
             a, b = span
             original = current[a:b]
             repl = e.replace if original == e.search else _reindent(e.replace, original, e.search)

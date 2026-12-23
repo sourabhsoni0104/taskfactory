@@ -1,0 +1,71 @@
+{
+  "task_id": "click-byte-size",
+  "attempts": 2,
+  "solved": 0,
+  "mean_reward": 0.357,
+  "runs": [
+    {
+      "model": "openai/gpt-oss-120b",
+      "patch_lines": 9,
+      "reward": 0.0,
+      "f2p_passed": 0,
+      "f2p_total": 14,
+      "p2p_failing": [
+        "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+        "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+        "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+        "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+        "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+        "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+        "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+        "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+        "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs0-pass_argv0]",
+        "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+        "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs2-pass_argv2]",
+        "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs3-pass_argv3]",
+        "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs4-pass_argv4]",
+        "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs5-pass_argv5]",
+        "tests/test_arguments.py::test_argument_get_help_record_never_none[None]",
+        "tests/test_arguments.py::test_argument_get_help_record_never_none[documented]",
+        "tests/test_arguments.py::test_argument_get_help_record_never_none[empty]",
+        "tests/test_arguments.py::test_argument_help",
+        "tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all",
+        "tests/test_arguments.py::test_argument_help_empty_string_lists_all"
+      ],
+      "p2p_total": 2435,
+      "failing": [
+        "tests/test_feature_byte_size.py::test_byte_size_alias_accessible",
+        "tests/test_feature_byte_size.py::test_byte_size_case_insensitive",
+        "tests/test_feature_byte_size.py::test_byte_size_convert_decimal_rounds_down",
+        "tests/test_feature_byte_size.py::test_byte_size_convert_int_unchanged",
+        "tests/test_feature_byte_size.py::test_byte_size_convert_plain_bytes",
+        "tests/test_feature_byte_size.py::test_byte_size_convert_returns_int",
+        "tests/test_feature_byte_size.py::test_byte_size_convert_units",
+        "tests/test_feature_byte_size.py::test_byte_size_get_metavar",
+        "tests/test_feature_byte_size.py::test_byte_size_invalid_string_raises_bad_parameter",
+        "tests/test_feature_byte_size.py::test_byte_size_invalid_via_cli_exit_code",
+        "tests/test_feature_byte_size.py::test_byte_size_is_param_type_subclass",
+        "tests/test_feature_byte_size.py::test_byte_size_to_info_dict",
+        "tests/test_feature_byte_size.py::test_byte_size_usable_in_argument",
+        "tests/test_feature_byte_size.py::test_byte_size_usable_in_option"
+      ],
+      "why": "failing: tests/test_feature_byte_size.py::test_byte_size_alias_accessible, tests/test_feature_byte_size.py::test_byte_size_case_insensitive, tests/test_feature_byte_size.py::test_byte_size_convert_decimal_rounds_down, tests/test_feature_byte_size.py::test_byte_size_convert_int_unchanged, tests/test_feature_byte_size.py::test_byte_size_convert_plain_bytes, tests/test_feature_byte_size.py::test_byte_size_convert_returns_int, tests/test_feature_byte_size.py::test_byte_size_convert_units, tests/test_feature_byte_size.py::test_byte_size_get_metavar, tests/test_feature_byte_size.py::test_byte_size_invalid_string_raises_bad_parameter, tests/test_feature_byte_size.py::test_byte_size_invalid_via_cli_exit_code, tests/test_feature_byte_size.py::test_byte_size_is_param_type_subclass, tests/test_feature_byte_size.py::test_byte_size_to_info_dict, tests/test_feature_byte_size.py::test_byte_size_usable_in_argument, tests/test_feature_byte_size.py::test_byte_size_usable_in_option\nImportError while loading conftest 'tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:145: in <module>\n    from .types import ByteSize as ByteSize\nE   ImportError: cannot import name 'ByteSize' from 'click.types' (src/click/types.py)\n"
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "patch_lines": 97,
+      "reward": 0.7142857142857143,
+      "f2p_passed": 10,
+      "f2p_total": 14,
+      "p2p_failing": [],
+      "p2p_total": 2435,
+      "failing": [
+        "tests/test_feature_byte_size.py::test_byte_size_case_insensitive",
+        "tests/test_feature_byte_size.py::test_byte_size_convert_units",
+        "tests/test_feature_byte_size.py::test_byte_size_usable_in_argument",
+        "tests/test_feature_byte_size.py::test_byte_size_usable_in_option"
+      ],
+      "why": "failing: tests/test_feature_byte_size.py::test_byte_size_case_insensitive, tests/test_feature_byte_size.py::test_byte_size_convert_units, tests/test_feature_byte_size.py::test_byte_size_usable_in_argument, tests/test_feature_byte_size.py::test_byte_size_usable_in_option\n= FAILURES ===================================\n_________________________ test_byte_size_convert_units _________________________\ntests/test_feature_byte_size.py:41: in test_byte_size_convert_units\n    assert bs.convert(\"5k\") == 5120\nE   AssertionError: assert 5000 == 5120\nE    +  where 5000 = convert('5k')\nE    +    where convert = <click.types.ByteSize object at 0x\u2026>.convert\n_______________________ test_byte_size_usable_in_option ________________________\ntests/test_feature_byte_size.py:135: in test_byte_size_usable_in_option\n    assert \"size=5120\" in result.output\nE   AssertionError: assert 'size=5120' in 'size=5000\\n'\nE    +  where 'size=5000\\n' = <Result okay>.output\n______________________ test_byte_size_usable_in_argument _______________________\ntests/test_feature_byte_size.py:157: in test_byte_size_usable_in_argument\n    assert \"size=5120\" in result.output\nE   AssertionError: assert 'size=5120' in 'size=5000\\n'\nE    +  where 'size=5000\\n' = <Result okay>.output\n_______________________ test_byte_size_case_insensitive ________________________\ntests/test_feature_byte_size.py:180: in test_byte_size_case_insensitive\n    assert bs.convert(\"5k\") == 5120\nE   AssertionError: assert 5000 == 5120\nE    +  where 5000 = convert('5k')\nE    +    where convert = <click.types.ByteSize object at 0x\u2026>.convert\n=========================== short test summary info ============================\nFAILED tests/test_feature_byte_size.py::test_byte_size_convert_units - Assert...\nFAILED tests/test_feature_byte_size.py::test_byte_size_usable_in_option - Ass...\nFAILED tests/test_feature_byte_size.py::test_byte_size_usable_in_argument - A...\nFAILED tests/test_feature_byte_size.py::test_byte_size_case_insensitive - Ass...\n4 failed, 2443 passed, 25 skipped, 31000 deselected, 1 xfailed in <t>s\n"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ Every feature must be:
 - Backward compatible: with the new keyword/feature unused, all existing behaviour and output stays identical.
 - Not already present in the library (check the code you are shown) and not trivially small (more than a rename or
   a new alias).
-- Named in the library's own style: short public names like click.Choice, click.IntRange, click.DateTime (never a
+- Named in the library's own style: short public names like {naming} (never a
   "...ParamType" or "...Class" suffix), keyword arguments in snake_case like existing ones (show_default, envvar).
 Reply with JSON only."""
 
@@ -41,7 +41,7 @@ Return JSON:
     "summary": "2-4 sentences: what the user can now do",
     "motivation": "why users want it (1-3 sentences)",
     "kind": "new-feature" or "behaviour-change",
-    "public_api": ["exact new/changed signatures, e.g. click.Option(..., requires: Sequence[str] | None = None)"],
+    "public_api": ["exact new/changed signatures, e.g. {api_example}"],
     "new_identifiers": ["every NEW public name: classes, functions, methods, keyword arguments"],
     "rules": ["numbered, precise, testable behaviour rules; include edge cases and precedence"],
     "error_messages": ["exact user-visible error/warning texts, with {{placeholders}} described"],
@@ -68,7 +68,7 @@ Write instruction.md with exactly these sections:
 ## Background            (1 short paragraph of motivation)
 ## Required behaviour    (numbered rules; precise; cover defaults, edge cases, precedence, interactions)
 ## Public API            (signatures and where they live / how they are exported)
-## Error handling        (exact messages, exception types, exit codes as seen through click.testing.CliRunner)
+## Error handling        ({errors})
 ## Examples              (code + invocation + exact expected output)
 ## Constraints           (backward compatibility: unchanged behaviour when the feature is unused; no new
                           dependencies; keep all existing tests passing; do not edit existing tests)
@@ -86,13 +86,14 @@ exact lines copied verbatim from the current file (enough context to be unique)
 the new lines
 >>>>>>> REPLACE
 
-Rules: SEARCH must match the current file exactly, including indentation. Keep blocks small. To add code at the end of a
-file use an empty SEARCH section. Do not write tests. Do not edit files under tests/. No explanations outside the
+Rules: SEARCH must match the current file exactly, including indentation, so search only for lines shown to you. Keep blocks small. To add code at the end of a
+file use an empty SEARCH section. You have no tools: you cannot open files or run commands, and everything you need is in
+this message. Do not write tests. Do not edit files under tests/. No explanations outside the
 blocks.
 Style: follow the surrounding code. New imports/exports go next to the existing ones of the same kind (for example
-the `from .types import X as X` lines in __init__.py, keeping their order). Leave two blank lines between top-level
-definitions, add a docstring to new public classes/functions, and use the module's existing helpers (such as
-`self.fail(...)` and gettext `_()` for user-visible messages)."""
+re-exports in __init__.py, or an __all__ list if the module has one). Leave two blank lines between top-level
+definitions, add a docstring to new public classes/functions, and use the package's existing helpers (such as
+{helpers})."""
 
 IMPLEMENT_USER = """Task statement:
 {instruction}
@@ -108,9 +109,7 @@ Write the edit blocks that implement the feature."""
 TESTS_SYSTEM = """You are a meticulous QA engineer writing hidden acceptance tests for a feature, using pytest. You only
 see the task statement, not the implementation. Tests must check behaviour stated in the statement and nothing else."""
 
-TESTS_USER = """Repository: {repo} at {base_ref}. Test conventions:
-- A `runner` fixture (click.testing.CliRunner()) is provided by tests/conftest.py.
-- Existing style example:
+TESTS_USER = """Repository: {repo} at {base_ref}. Existing style example:
 {style_example}
 
 Task statement:
@@ -119,13 +118,10 @@ Task statement:
 Write ONE pytest module `{test_path}` with {min_tests}-{max_tests} focused test functions that together cover every
 numbered rule, every example and every error message in the statement.
 Hard rules:
-- `import click` (and pytest / click.testing if needed) at module top. Access NEW names via attribute lookup inside each
-  test (for example `click.NewThing(...)`), never `from click import NewThing` at module level, so that a missing
-  feature fails each test individually instead of breaking collection.
-- Deterministic: no network, sleeps, randomness, real terminals, environment leakage (use runner.invoke(..., env=...)).
+{conventions}
+- Deterministic: no network, sleeps, randomness, real terminals or environment leakage.
 - Assert on exact strings only where the statement gives the exact text; otherwise use `in` / regex checks.
 - Each test should fail if the feature is missing. Do not test unchanged legacy behaviour only.
-- Help output: never assert the full help text; assert on the relevant lines.
 Return only the Python code in one ```python block."""
 
 REPAIR_SYSTEM = """You fix a feature implementation and/or its acceptance tests so that they agree with the task

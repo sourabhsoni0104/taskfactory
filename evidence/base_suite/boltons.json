@@ -1,0 +1,12 @@
+{
+  "repo": "mahmoud/boltons",
+  "base_ref": "26.2.0",
+  "base_commit": "4332b35a278d694f30c99881faa61cde695c7a96",
+  "counts": {
+    "passed": 519
+  },
+  "failing": [],
+  "collect_errors": [],
+  "seconds": 2.3,
+  "ok": true
+}

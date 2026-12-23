@@ -11,7 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 harbor = ["harbor==0.25.*"]
-dev = ["pytest>=8", "ruff"]
+dev = ["pytest>=8", "pytest-xdist", "ruff"]
 
 [project.scripts]
 taskfactory = "taskfactory.cli:main"

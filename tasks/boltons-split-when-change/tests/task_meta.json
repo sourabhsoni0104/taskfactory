@@ -1,0 +1,12 @@
+{
+ "task_id": "boltons-split-when-change",
+ "base_commit": "4332b35a278d694f30c99881faa61cde695c7a96",
+ "tests_dir": "tests",
+ "restore_paths": [
+  "tests",
+  "pyproject.toml"
+ ],
+ "feature_test_files": [
+  "tests/test_feature_split_when_change.py"
+ ]
+}

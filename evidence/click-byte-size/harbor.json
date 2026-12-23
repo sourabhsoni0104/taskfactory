@@ -11,10 +11,10 @@
       "reward": 0.0,
       "expected": 0.0,
       "pass": true,
-      "seconds": 141.8,
+      "seconds": 37.9,
       "trials": [
         {
-          "trial_dir": "evidence/harbor-jobs/click-byte-size/nop/2026-12-23__12-08-48/click-byte-size__hScQDyq",
+          "trial_dir": "evidence/harbor-jobs/click-byte-size/nop/2026-12-23__13-05-25/click-byte-size__2Tu3NBR",
           "rewards": {
             "reward": 0.0
           },
@@ -29,10 +29,10 @@
       "reward": 1.0,
       "expected": 1.0,
       "pass": true,
-      "seconds": 35.7,
+      "seconds": 34.4,
       "trials": [
         {
-          "trial_dir": "evidence/harbor-jobs/click-byte-size/oracle/2026-12-23__12-11-10/click-byte-size__vXQq66F",
+          "trial_dir": "evidence/harbor-jobs/click-byte-size/oracle/2026-12-23__13-06-03/click-byte-size__ckPA4Ue",
           "rewards": {
             "reward": 1.0
           },

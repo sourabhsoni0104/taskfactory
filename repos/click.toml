@@ -1,0 +1,129 @@
+# Target repository: pallets/click
+
+[repo]
+name = "pallets/click"
+url = "https://github.com/pallets/click.git"
+# Release tag 8.5.1. All existing tests pass at this commit
+# (2433 passed / 25 skipped / 1 xfailed on macOS; 2434 / 24 / 1 in the Linux task image).
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+language = "python"
+description = "a toolkit for composable command-line interfaces"
+source_dir = "src/click"
+# Directory put on PYTHONPATH so that `import click` finds the working copy.
+import_root = "src"
+changelog = "CHANGES.md"
+# Existing test file whose first lines show the test writer the house style.
+style_example = "tests/test_options.py"
+tests_dir = "tests"
+# Upstream branch used for the "feature must not exist upstream" novelty gate.
+upstream_branch = "origin/main"
+
+[environment]
+python_image = "python:3.12-slim-bookworm"
+pytest_version = "9.2.0"
+
+[prompts]
+naming = "click.Choice, click.IntRange, click.DateTime"
+api_example = "click.Option(..., requires: Sequence[str] | None = None)"
+errors = "exact messages, exception types, exit codes as seen through click.testing.CliRunner"
+helpers = "`self.fail(...)` and gettext `_()` for user-visible messages"
+tests = """
+- A `runner` fixture (click.testing.CliRunner()) is provided by tests/conftest.py. Use runner.invoke(..., env=...) for
+  environment variables.
+- `import click` (and pytest / click.testing if needed) at module top. Access NEW names via attribute lookup inside each
+  test (for example `click.NewThing(...)`), never `from click import NewThing` at module level, so that a missing
+  feature fails each test individually instead of breaking collection.
+- Help output: never assert the full help text; assert on the relevant lines."""
+
+[[archetypes]]
+key = "param_type"
+title = "A new built-in parameter type"
+files = ["src/click/types.py", "src/click/__init__.py"]
+anchors = ["ParamType", "IntRange", "_NumberRangeBase", "DateTime", "Choice.convert"]
+guidance = """
+Add one new ParamType subclass to click.types, exported from the top-level click package. Specify
+precisely which input strings are accepted, what Python value each converts to, which inputs are
+rejected and the exact error text produced through self.fail(...), how already-converted Python
+values are passed through, the metavar shown in help, and what to_info_dict() reports."""
+examples = ["a duration type parsing '1h30m'", "a byte-size type parsing '10MiB'", "a key=value pair type"]
+
+[[archetypes]]
+key = "param_constraints"
+title = "Cross-parameter validation rules"
+files = ["src/click/core.py"]
+anchors = ["Command.__init__", "Command.parse_args", "Parameter.handle_parse_result", "Option.__init__", "Parameter.__init__"]
+guidance = """
+Add a declarative rule that relates two or more parameters of one command and is enforced while
+parsing (after values are resolved, before the callback runs). Specify the new keyword argument(s),
+how the rule treats defaults, environment variables and default_map values, the exact
+UsageError/BadParameter message, and the exit code seen through CliRunner."""
+examples = ["options that require one another", "mutually exclusive options", "at-least-one-of groups"]
+
+[[archetypes]]
+key = "help_rendering"
+title = "Help-screen rendering"
+files = ["src/click/core.py", "src/click/formatting.py"]
+anchors = ["Command.format_help", "Command.format_options", "Option.get_help_extra", "Option.get_help_record", "HelpFormatter.write_dl", "Group.format_commands"]
+guidance = """
+Change or extend what `--help` prints, controlled by a new opt-in keyword so the default output
+stays byte-for-byte identical. Specify the exact text and placement of every new element (section
+headings, ordering, markers) so it can be asserted on CliRunner output."""
+examples = ["grouping options under custom headings", "showing choices inline", "an epilog of examples"]
+
+[[archetypes]]
+key = "command_dispatch"
+title = "Sub-command resolution in groups"
+files = ["src/click/core.py"]
+anchors = ["Group.__init__", "Group.resolve_command", "Group.get_command", "Group.list_commands", "Group.add_command", "Group.format_commands"]
+guidance = """
+Change how a Group finds, lists or names its sub-commands, behind a new opt-in keyword on Group (and
+the group/command decorators where relevant). Specify resolution precedence, ambiguity handling with
+the exact error text, how the feature shows up (or not) in help listings, and interaction with
+chained groups."""
+examples = ["command aliases", "unique-prefix matching", "case-insensitive command names"]
+
+[[archetypes]]
+key = "testing_api"
+title = "Testing utilities (CliRunner / Result)"
+files = ["src/click/testing.py"]
+anchors = ["Result", "Result.__init__", "Result.output", "CliRunner.invoke", "CliRunner.__init__"]
+guidance = """
+Extend click.testing so users can write clearer tests of their CLIs. Specify new
+methods/properties/arguments, their return types, behaviour when the command raised or exited non-
+zero, and exact assertion/error messages."""
+examples = ["Result.output_lines", "assertion helpers on Result", "invoke with a timeout or cwd"]
+
+[[archetypes]]
+key = "terminal_ui"
+title = "Prompts, confirmations and styling"
+files = ["src/click/termui.py"]
+anchors = ["prompt", "confirm", "style", "unstyle", "secho"]
+guidance = """
+Add an opt-in capability to an interactive or styling helper in click.termui. Behaviour must be
+fully testable through CliRunner(input=...) or by calling the function directly; specify prompt
+text, retries, accepted answers, and the exact output written."""
+examples = ["confirm() with custom yes/no words", "prompt() with a choice shortcut", "style() with a new attribute"]
+
+[[archetypes]]
+key = "value_sources"
+title = "Environment variables and default resolution"
+files = ["src/click/core.py"]
+anchors = ["Parameter.resolve_envvar_value", "Option.resolve_envvar_value", "Parameter.value_from_envvar", "Option.value_from_envvar", "Context.lookup_default", "Parameter.consume_value"]
+guidance = """
+Change where parameter values can come from or how they are combined (environment variables,
+default_map, defaults), behind a new opt-in keyword. Specify precedence against the command line,
+how ParameterSource reports the origin, and how help with show_envvar/show_default displays it."""
+examples = ["a per-option envvar prefix", "envvar value transforms", "default_map with dotted keys"]
+
+[[archetypes]]
+key = "shell_completion"
+title = "Shell completion behaviour"
+files = ["src/click/shell_completion.py", "src/click/types.py", "src/click/core.py"]
+anchors = ["ShellComplete.get_completions", "_resolve_incomplete", "CompletionItem", "Choice.shell_complete", "Command.shell_complete"]
+guidance = """
+Change which completion candidates are produced, testable through
+ShellComplete(...).get_completions(args, incomplete) without a real shell. Specify ordering,
+filtering and the help text attached to each CompletionItem."""
+examples = ["completion of option values from a callback with descriptions", "hidden command completion"]

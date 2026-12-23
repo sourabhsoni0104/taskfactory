@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "lint": {
+    "status": "pass",
+    "findings": []
+  },
+  "agents": {
+    "nop": {
+      "command": "harbor run -p tasks/boltons-split-when-change -a nop -k 1 -o evidence/harbor-jobs/boltons-split-when-change/nop --no-delete -y",
+      "exit_code": 0,
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "seconds": 32.1,
+      "trials": [
+        {
+          "trial_dir": "evidence/harbor-jobs/boltons-split-when-change/nop/2026-12-23__13-05-31/boltons-split-when-change__bUmGkbn",
+          "rewards": {
+            "reward": 0.0
+          },
+          "exception": null
+        }
+      ],
+      "log": "evidence/harbor-jobs/boltons-split-when-change/nop/harbor-cli.log"
+    },
+    "oracle": {
+      "command": "harbor run -p tasks/boltons-split-when-change -a oracle -k 1 -o evidence/harbor-jobs/boltons-split-when-change/oracle --no-delete -y",
+      "exit_code": 0,
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "seconds": 32.4,
+      "trials": [
+        {
+          "trial_dir": "evidence/harbor-jobs/boltons-split-when-change/oracle/2026-12-23__13-06-03/boltons-split-when-change__73h5jiY",
+          "rewards": {
+            "reward": 1.0
+          },
+          "exception": null
+        }
+      ],
+      "log": "evidence/harbor-jobs/boltons-split-when-change/oracle/harbor-cli.log"
+    }
+  }
+}

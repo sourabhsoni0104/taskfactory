@@ -1,0 +1,17 @@
+[
+ "tests/test_feature_split_when_change.py::test_split_when_empty_input",
+ "tests/test_feature_split_when_change.py::test_split_when_equivalent_to_list_split_when_iter",
+ "tests/test_feature_split_when_change.py::test_split_when_invalid_key_type",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_basic_numeric_runs",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_callable_key",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_default_identity_key",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_empty_input",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_invalid_key_type",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_key_exception_propagates",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_one_shot_iterable",
+ "tests/test_feature_split_when_change.py::test_split_when_iter_single_element",
+ "tests/test_feature_split_when_change.py::test_split_when_key_exception_propagates",
+ "tests/test_feature_split_when_change.py::test_split_when_new_chunk_on_key_change",
+ "tests/test_feature_split_when_change.py::test_split_when_single_element",
+ "tests/test_feature_split_when_change.py::test_split_when_string_attribute_key"
+]

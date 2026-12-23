@@ -131,7 +131,7 @@ def upstream_files(cfg: Config) -> dict[str, str]:
     ref = cfg.repo.get("upstream_branch", "origin/main")
     names = git(["ls-tree", "-r", "--name-only", ref], up).split()
     src = cfg.repo["source_dir"].rstrip("/") + "/"
-    keep = [f for f in names if (f.startswith(src) and f.endswith(".py")) or f == "CHANGES.md"]
+    keep = [f for f in names if (f.startswith(src) and f.endswith(".py")) or f == cfg.repo["changelog"]]
     out = {}
     for f in keep:
         try:

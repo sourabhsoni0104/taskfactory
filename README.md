@@ -2,10 +2,9 @@
 
 [![CI](https://github.com/sourabhsoni0104/taskfactory/actions/workflows/ci.yml/badge.svg)](https://github.com/sourabhsoni0104/taskfactory/actions/workflows/ci.yml)
 
-Turns an open-source repository into **verified coding tasks for AI agents**.
+Turns an open-source Python library into **verified coding tasks for AI agents**.
 
-taskfactory reads a pinned release of [pallets/click](https://github.com/pallets/click), invents features
-the library does not have, and writes each one up as a [Harbor](https://pypi.org/project/harbor/) task: a
+taskfactory reads a pinned release of a library, invents features it does not have, and writes each one up as a [Harbor](https://pypi.org/project/harbor/) task: a
 problem statement, a Docker environment, a reference solution and hidden tests.
 
 Language models write the ideas, code and tests. They do not decide what ships. A task is kept only if
@@ -13,8 +12,15 @@ executed checks prove that:
 
 - the hidden tests **fail** on the untouched repository (reward 0.0);
 - they **pass** with the reference solution (reward 1.0);
-- click's own suite of 2,400+ tests stays green;
+- the library's own test suite stays green;
 - the tests catch at least 60% of the bugs deliberately injected into the solution (mutation testing).
+
+It then checks that the task is **fair**: a fresh model attempt sees only the problem statement, never the tests
+or the solution, and has to pass. If it cannot, the statement or the tests are repaired, or the task is labelled
+as unsolved.
+
+Two libraries are set up: [click](https://github.com/pallets/click) and
+[boltons](https://github.com/mahmoud/boltons). Adding another takes one TOML file.
 
 It is built to run on free-tier models, and the pipeline itself needs only the Python standard library.
 
@@ -26,6 +32,7 @@ It is built to run on free-tier models, and the pipeline itself needs only the P
 | [ByteSize parameter type](tasks/click-byte-size/instruction.md) | param type | 14 | 2,435 | 37 of 40 | 0.0 | 1.0 |
 | [Add Result.output_lines property for structured output parsing](tasks/click-result-output-lines/instruction.md) | testing api | 14 | 2,435 | 3 of 3 | 0.0 | 1.0 |
 
+"Solved" counts fresh attempts that saw only the statement: one answer each, no tools, no test feedback.
 Full numbers, including every rejected attempt, are in [evidence/REPORT.md](evidence/REPORT.md).
 
 ## How it works
@@ -41,12 +48,21 @@ flowchart TD
     E -- yes --> G{Mutation score at least 0.6?}
     G -- no --> H[Strengthen tests] --> E
     G -- yes --> I[Run the statement's examples,<br/>audit for unstated requirements]
-    I --> J[Reclassify every test in the Linux image]
+    I --> S{Independent attempt from the<br/>statement alone passes?}
+    S -- no --> T[Make the statement explicit<br/>or relax the test] --> S
+    S -- yes --> J[Reclassify every test in the Linux image]
     J --> K[Write package, run Harbor<br/>nop = 0.0, oracle = 1.0]
 ```
 
 Repair rounds are limited; an idea that never converges is rejected, logged and replaced by the next one.
 [docs/DESIGN.md](docs/DESIGN.md) explains each stage and the failures that shaped it.
+
+### Why the fairness check exists
+
+The reference solution and the hidden tests are repaired together, so they can agree on something the statement
+never says. The first ByteSize task passed every other check and was still unfair. Its tests required `5k` to be
+5120 but `5KB` to be 5000, and called `convert("123")` without two arguments that click's own types require.
+Independent attempts failed on exactly those points. Both rules are now in the statement.
 
 ## Quick start
 
@@ -55,7 +71,8 @@ You need Python 3.11+, git and, for the full checks, Docker.
 ```bash
 git clone https://github.com/sourabhsoni0104/taskfactory.git
 cd taskfactory
-python3 -m taskfactory setup         # clone click, pin 8.5.1, run its test suite
+python3 -m taskfactory --repo click setup     # clone it, pin the release, run its test suite
+python3 -m taskfactory --repo boltons setup
 ```
 
 **Re-check the sample tasks** (no API key, no Docker):
@@ -71,13 +88,14 @@ python3.12 -m venv .venv && .venv/bin/pip install "harbor==0.25.*"
 python3 -m taskfactory validate
 ```
 
-**Generate new tasks** (at least one free API key from OpenRouter, Groq or Mistral):
+**Generate new tasks** (a free API key from OpenRouter, Groq or both):
 
 ```bash
 cp .env.example .env                 # then fill in a key
-python3 -m taskfactory run -n 1      # one task
-python3 -m taskfactory run -n 5 -w 3 # five slots, three at a time
-python3 -m taskfactory report        # rebuild evidence/REPORT.md
+python3 -m taskfactory --repo boltons run -n 1       # one task
+python3 -m taskfactory --repo click run -n 5 -w 3    # five slots, three at a time
+python3 -m taskfactory solve tasks/click-byte-size -k 3   # can a model solve it from the statement?
+python3 -m taskfactory report                        # rebuild evidence/REPORT.md
 ```
 
 | Command | What it does |
@@ -86,10 +104,23 @@ python3 -m taskfactory report        # rebuild evidence/REPORT.md
 | `run` | generate tasks (`--archetypes a,b` to choose areas, `--no-harbor` to skip the last stage) |
 | `revalidate [task ...]` | local re-check without models or Docker; exits non-zero on failure |
 | `validate [task ...]` | official Harbor nop/oracle runs; exits non-zero on failure |
-| `archetypes` | list the eight areas of click that tasks are drawn from |
+| `solve [task ...] -k N` | N independent attempts from the statement alone, graded by the hidden tests |
+| `archetypes` | list the areas of the library that tasks are drawn from |
 | `report` | rebuild the validation report |
 
-Models, thresholds and the pinned commit are set in [config/factory.toml](config/factory.toml).
+`--repo NAME` goes before the command and defaults to click. Models and thresholds are set in
+[config/factory.toml](config/factory.toml).
+
+## Adding a library
+
+Copy [repos/boltons.toml](repos/boltons.toml) and fill in:
+
+1. **`[repo]`**: URL, release tag and commit, source and test directories.
+2. **`[prompts]`**: a few phrases about naming, error and test conventions.
+3. **`[[archetypes]]`**: the areas of the library to extend, each with its files and a few key functions.
+
+Then run `python3 -m taskfactory --repo NAME setup`. It stops if the library's own tests do not pass. The library
+needs to be pure Python, installable with `pip install -e .` and tested with pytest.
 
 <details>
 <summary>Running the factory itself in Docker</summary>
@@ -107,10 +138,10 @@ docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD":"$PWD
 ## What is in a task
 
 ```
-tasks/click-<feature>/
+tasks/<library>-<feature>/
   instruction.md            the only file the solver sees
   task.toml                 metadata, limits, separate-verifier setup
-  environment/Dockerfile    click at the base commit
+  environment/Dockerfile    the library at the base commit
   solution/                 reference patch and the script that applies it
   tests/                    verifier, hidden tests, fail_to_pass and pass_to_pass lists
 ```
@@ -121,22 +152,22 @@ tests, patched pytest, removed packages) do not affect the result.
 
 ## Limitations
 
-- Only click is supported today. Another repository needs a set of archetypes in
-  `taskfactory/archetypes.py` and a pytest suite that is green at the pinned commit.
 - Most attempts are rejected, and free-tier quotas often end a run early. Expect fewer tasks than slots.
 - Statements are model-written. The checks cover behaviour, not prose, so read a task before relying on it.
+- An unsolved task may be hard or still underspecified. `solve` records why each attempt failed, so you can tell.
 - Model-written code runs as local subprocesses during generation. API keys are removed from its
   environment, but it is not sandboxed. Use a container or VM if that matters to you.
 
 ## Development
 
 ```bash
-pip install pytest ruff
-pytest && ruff check .
+pip install pytest pytest-xdist ruff
+pytest -n auto && ruff check .
 ```
 
-CI runs the tests on Python 3.11 to 3.13 and re-validates every sample task on each push.
+The tests include full builds on a tiny repository with a scripted model, so no API key or Docker is needed. CI runs
+them on Python 3.11 to 3.13 and re-validates every sample task on each push.
 
 ## License
 
-[MIT](LICENSE). Generated tasks contain excerpts of click, which is BSD-3-Clause licensed by Pallets.
+[MIT](LICENSE). Generated tasks contain excerpts of click (Pallets) and boltons (Mahmoud Hashemi), both BSD-3-Clause.

@@ -1,0 +1,119 @@
+# Target repository: mahmoud/boltons
+
+[repo]
+name = "mahmoud/boltons"
+url = "https://github.com/mahmoud/boltons.git"
+# Release tag 26.2.0. All existing tests pass at this commit (519 passed).
+base_ref = "26.2.0"
+base_commit = "4332b35a278d694f30c99881faa61cde695c7a96"
+license = "BSD-3-Clause"
+language = "python"
+description = "general-purpose utilities that complement the standard library, one independent module per topic"
+source_dir = "boltons"
+import_root = "."
+changelog = "CHANGELOG.md"
+style_example = "tests/test_strutils.py"
+tests_dir = "tests"
+upstream_branch = "origin/master"
+
+[environment]
+python_image = "python:3.12-slim-bookworm"
+pytest_version = "9.2.0"
+
+[prompts]
+naming = "strutils.slugify, iterutils.chunked_iter, cacheutils.LRU"
+api_example = "strutils.slugify(text, delim='_', lower=True, ascii=False)"
+errors = "exact messages and exception types"
+helpers = "`_validate_positive_int` in iterutils or `make_sentinel` for unset defaults"
+tests = """
+- Import the module, not the new name: `from boltons import strutils`, then call `strutils.new_thing(...)` inside each
+  test, so that a missing feature fails each test individually instead of breaking collection.
+- Plain test functions with bare asserts. There is no shared fixture."""
+
+[[archetypes]]
+key = "text"
+title = "Text formatting and parsing helpers"
+files = ["boltons/strutils.py"]
+anchors = ["slugify", "ellipsize", "human_readable_list", "parse_int_list", "format_int_list", "split_punct_ws"]
+guidance = """
+Add one function to strutils that formats or parses text. Specify accepted input types, how empty
+strings, repeated separators and Unicode are treated, every keyword and its default, and the exact
+exception and message for invalid input."""
+examples = ["wrap identifiers in a given case style", "parse a human-written list back into items", "mask the middle of a secret"]
+
+[[archetypes]]
+key = "iteration"
+title = "Iteration and grouping helpers"
+files = ["boltons/iterutils.py"]
+anchors = ["chunked", "chunked_iter", "windowed_iter", "partition", "unique_iter", "bucketize"]
+guidance = """
+Add an iterator (name ending in _iter) and its list-returning counterpart to iterutils, following
+the module's pairing convention. Specify laziness, output order, handling of empty and one-shot
+iterables, the key/fill arguments, and which exceptions invalid arguments raise and when."""
+examples = ["merge overlapping ranges", "split when a predicate changes", "interleave with uneven lengths"]
+
+[[archetypes]]
+key = "mappings"
+title = "Dictionary types and operations"
+files = ["boltons/dictutils.py"]
+anchors = ["subdict", "OneToOne", "ManyToMany", "FrozenDict", "OrderedMultiDict.inverted"]
+guidance = """
+Add a function on plain mappings, or one method on an existing dictutils type. Specify whether
+inputs are mutated, key order of the result, how conflicts and missing keys are resolved, nested
+values, and the exact exceptions."""
+examples = ["a structural diff of two dicts", "merge with a per-key conflict resolver", "rename keys"]
+
+[[archetypes]]
+key = "caching"
+title = "Cache behaviour"
+files = ["boltons/cacheutils.py"]
+anchors = ["LRI", "LRI.__getitem__", "LRI.get", "LRU", "CachedFunction", "cached"]
+guidance = """
+Add an opt-in capability to the cache types or the cached decorator, off by default. Specify the new
+argument or method, its effect on eviction order and on hit_count/miss_count/soft_miss_count, and
+behaviour for empty caches. Do not depend on real time; accept a clock function if time matters."""
+examples = ["an eviction callback", "peek without touching recency", "resize in place"]
+
+[[archetypes]]
+key = "time"
+title = "Dates, durations and ranges"
+files = ["boltons/timeutils.py"]
+anchors = ["parse_timedelta", "daterange", "decimal_relative_time", "isoparse", "strpdate"]
+guidance = """
+Add a function to timeutils for datetimes, dates or timedeltas. Results must not depend on the
+current time or local time zone: pass every reference value explicitly. Specify rounding, negative
+values, naive versus aware inputs, and the exact errors."""
+examples = ["format a timedelta compactly", "round a datetime to an interval", "business-day ranges"]
+
+[[archetypes]]
+key = "statistics"
+title = "Descriptive statistics"
+files = ["boltons/statsutils.py"]
+anchors = ["Stats", "Stats.get_quantile", "Stats.trim_relative", "describe", "mode"]
+guidance = """
+Add a statistic as a module-level function, or a method on Stats. Give the formula, the behaviour
+for empty data, one element, ties and non-default parameters, and choose examples whose results are
+exact."""
+examples = ["a weighted mean", "an outlier filter by interquartile range", "a cumulative distribution"]
+
+[[archetypes]]
+key = "sets"
+title = "Ordered set operations"
+files = ["boltons/setutils.py"]
+anchors = ["IndexedSet", "IndexedSet.add", "IndexedSet.iter_slice", "IndexedSet.index", "IndexedSet.sort"]
+guidance = """
+Add one method to IndexedSet that uses its ordering. Specify the resulting order, whether the set
+changes in place, the return value, negative and out-of-range indexes, and items that are already
+present or missing."""
+examples = ["insert at a position", "move an item to the front", "rotate"]
+
+[[archetypes]]
+key = "tables"
+title = "Tabular data"
+files = ["boltons/tableutils.py"]
+anchors = ["Table", "Table.__init__", "Table.to_text", "Table.extend", "Table.from_dicts"]
+guidance = """
+Add a method to Table, or an opt-in argument to one of its renderers. Specify the handling of
+missing headers, short rows and None cells, whether a new Table is returned, and the exact rendered
+text where output is text."""
+examples = ["render as Markdown", "sort rows by a column", "select columns by header"]

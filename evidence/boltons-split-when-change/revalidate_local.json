@@ -1,0 +1,247 @@
+{
+  "task_id": "boltons-split-when-change",
+  "p2p_skipped_on_this_host": [],
+  "nop": {
+    "reward": 0.0,
+    "f2p_passed": 0,
+    "f2p_total": 15,
+    "p2p_failing": [],
+    "p2p_total": 519,
+    "seconds": 2.4
+  },
+  "oracle": {
+    "reward": 1.0,
+    "f2p_passed": 15,
+    "f2p_total": 15,
+    "p2p_failing": [],
+    "p2p_total": 519,
+    "seconds": 2.3
+  },
+  "mutation": {
+    "generated": 27,
+    "evaluated": 27,
+    "killed": 24,
+    "score": 0.889,
+    "baseline_ok": {
+      "boltons/iterutils.py": true
+    },
+    "mutants": [
+      {
+        "file": "boltons/iterutils.py",
+        "line": 897,
+        "op": "binop",
+        "detail": "Mod->FloorDiv",
+        "killed": true,
+        "reason": "2 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 890,
+        "op": "cmp",
+        "detail": "Is->IsNot",
+        "killed": true,
+        "reason": "14 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 889,
+        "op": "const",
+        "detail": "str 'expected an iterable' changed",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 905,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 892,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 888,
+        "op": "not",
+        "detail": "drop not",
+        "killed": true,
+        "reason": "15 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 938,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 910,
+        "op": "cmp",
+        "detail": "Eq->NotEq",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 897,
+        "op": "const",
+        "detail": "str 'expected key to be c' changed",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 911,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": true,
+        "reason": "5 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 890,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "14 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 891,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "4 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 897,
+        "op": "delete",
+        "detail": "delete Raise",
+        "killed": true,
+        "reason": "2 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 910,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 895,
+        "op": "return",
+        "detail": "return value -> None",
+        "killed": true,
+        "reason": "1 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 901,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "10 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 888,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "15 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 899,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "13 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 894,
+        "op": "negate-if",
+        "detail": "if cond -> if not cond",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 917,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": true,
+        "reason": "8 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 915,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 909,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "9 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 893,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "3 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 889,
+        "op": "delete",
+        "detail": "delete Raise",
+        "killed": false,
+        "reason": "survived"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 913,
+        "op": "delete",
+        "detail": "delete Expr",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 906,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "11 feature tests failed"
+      },
+      {
+        "file": "boltons/iterutils.py",
+        "line": 914,
+        "op": "delete",
+        "detail": "delete Assign",
+        "killed": true,
+        "reason": "6 feature tests failed"
+      }
+    ]
+  }
+}

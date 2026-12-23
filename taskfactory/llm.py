@@ -39,7 +39,7 @@ class RequestTooLarge(LLMError):
 
 
 class Truncated(LLMError):
-    """The model spent its whole completion budget (usually on hidden reasoning) and returned no text."""
+    """The model hit its completion limit, so the answer is empty (hidden reasoning) or cut off part-way."""
 
 
 @dataclass
@@ -160,8 +160,11 @@ class LLM:
                     try:
                         content, usage = self._post(name, pcfg, model, role, messages, temp, mtok, json_mode)
                     except Truncated:
-                        # one retry with twice the completion budget if the request limit allows it
-                        bigger = mtok * 2
+                        # one retry with up to twice the completion budget, as far as the request limit allows
+                        room = int(pcfg.get("request_token_limit", 10**9)) - self._estimate(messages)
+                        bigger = min(mtok * 2, room)
+                        if bigger < mtok * 1.25:
+                            raise
                         log.info("llm %s: answer truncated, retrying with max_tokens=%d", model, bigger)
                         content, usage = self._post(name, pcfg, model, role, messages, temp, bigger, json_mode)
                 except RequestTooLarge as exc:
@@ -224,7 +227,7 @@ class LLM:
             body["reasoning_format"] = "hidden"
         elif name == "openrouter":
             body["reasoning"] = {"effort": "low"}
-        prompt_est = int(sum(len(m["content"]) for m in messages) / self.cpt) + 50
+        prompt_est = self._estimate(messages)
         limit = int(pcfg.get("request_token_limit", 10**9))
         if prompt_est + mtok > limit:
             raise RequestTooLarge(f"estimated {prompt_est}+{mtok} tokens > limit {limit}")
@@ -255,10 +258,10 @@ class LLM:
                 content = _THINK.sub("", content).strip()
                 log.info("llm %s %s: %d+%d tokens in %.0fs", model, role, int(usage.get("prompt_tokens") or 0),
                          int(usage.get("completion_tokens") or 0), time.time() - t0)
+                finish = payload["choices"][0].get("finish_reason")
+                if finish == "length":
+                    raise Truncated(f"{'cut-off' if content else 'empty'} completion (finish_reason={finish})")
                 if not content:
-                    finish = payload["choices"][0].get("finish_reason")
-                    if finish == "length":
-                        raise Truncated(f"empty completion (finish_reason={finish})")
                     raise LLMError(f"empty completion (finish_reason={finish})")
                 return content, usage
             except urllib.error.HTTPError as exc:
@@ -288,6 +291,9 @@ class LLM:
                     continue
                 raise LLMError(f"network error: {exc}") from exc
         raise LLMError("retries exhausted")
+
+    def _estimate(self, messages: list[dict]) -> int:
+        return int(sum(len(m["content"]) for m in messages) / self.cpt) + 50
 
     def _cache_key(self, model, messages, temp, mtok, json_mode, salt) -> str:
         blob = json.dumps([model, messages, temp, mtok, json_mode, salt], sort_keys=True)

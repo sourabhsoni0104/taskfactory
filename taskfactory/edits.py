@@ -43,6 +43,26 @@ _DIFF_HDR = re.compile(r"^\+\+\+ (?:b/)?(\S+)")
 _V4A_HDR = re.compile(r"^\*\*\* (?:Update|Add) File:\s*(\S+)")
 
 
+def _closes_replace(lines: list[str], i: int) -> int | None:
+    """Index of the last line of the terminator starting at line i, or None if line i is ordinary content.
+
+    Besides `>>>>>>> REPLACE`, some models close a block with a second `=======`, optionally followed by a bare
+    `REPLACE`. That is accepted only where a block can end: before a new block, before a FILE line, or at the end.
+    """
+    if lines[i].strip().startswith(">>>>>") and "REPLACE" in lines[i]:
+        return i
+    if lines[i].rstrip() != "=======":
+        return None
+    j = i + 1
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    if j < len(lines) and lines[j].strip() == "REPLACE":
+        return j
+    if j >= len(lines) or _FILE_RE.match(lines[j]) or lines[j].startswith("<<<<<<<") or lines[j].startswith("```"):
+        return i
+    return None
+
+
 def parse_edits(text: str) -> list[Edit]:
     lines = text.splitlines()
     edits: list[Edit] = []
@@ -72,13 +92,13 @@ def parse_edits(text: str) -> list[Edit]:
             if i >= len(lines):
                 raise EditError(f"unterminated SEARCH block for {cur_file}")
             i += 1
-            while i < len(lines) and not (lines[i].strip().startswith(">>>>>") and "REPLACE" in lines[i]):
+            while i < len(lines) and (end := _closes_replace(lines, i)) is None:
                 replace.append(lines[i])
                 i += 1
             if i >= len(lines):
                 raise EditError(f"unterminated REPLACE block for {cur_file}")
             edits.append(Edit(cur_file, "\n".join(search), "\n".join(replace)))
-            i += 1
+            i = end + 1
             continue
         if stripped.startswith("<<<<<<<") and "WHOLE" in stripped:
             if cur_file is None:

@@ -59,9 +59,9 @@ audit = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl
 [llm.models.openrouter.max_tokens]
 ideate = 5000
 spec = 3500
-code = 7000
-tests = 6000
-repair = 6000
+code = 14000   # includes hidden reasoning, which often takes half of it
+tests = 8000
+repair = 12000
 audit = 2000
 
 [llm.models.mistral]

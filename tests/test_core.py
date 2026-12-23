@@ -320,3 +320,52 @@ def test_score_ignores_only_tests_the_host_cannot_run():
     assert score(results, ["new"], p2p, {"linux_only"})["reward"] == 1.0
     assert score({**results, "old": "skipped"}, ["new"], p2p, {"linux_only"})["reward"] == 0.0
     assert score({"old": "passed"}, ["new"], ["old"])["reward"] == 0.0
+
+
+def test_blocks_closed_with_a_second_separator():
+    block = "FILE: m.py\n<<<<<<< SEARCH\na = 1\n=======\na = 2\n"
+    for end in ("=======\n", "=======\nREPLACE\n", "=======\n\n"):
+        edits = parse_edits(block + end + block + end)
+        assert [(e.search, e.replace) for e in edits] == [("a = 1", "a = 2")] * 2
+    # a heading underline inside the replacement is content, not a terminator
+    e = parse_edits("FILE: m.py\n<<<<<<< SEARCH\na\n=======\nTitle\n=======\ntext\n>>>>>>> REPLACE\n")
+    assert e[0].replace == "Title\n=======\ntext"
+    with pytest.raises(EditError):  # a genuinely cut-off answer is still refused
+        parse_edits("FILE: m.py\n<<<<<<< SEARCH\na\n=======\nb\n")
+
+
+def test_cut_off_answers_are_retried_then_refused(monkeypatch, tmp_path):
+    from taskfactory import llm as L
+    from taskfactory.config import load_config
+
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    cfg = load_config()
+    cfg.llm["providers"] = ["groq"]
+    cfg.llm["cache_dir"] = str(tmp_path)
+    cfg.llm["models"]["groq"].update(code=["m"], request_token_limit=7600, min_interval_sec=0, tokens_per_minute=10**9)
+    budgets, finishes = [], []
+
+    class Resp:
+        def __init__(self, finish):
+            self.finish = finish
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "text"}, "finish_reason": self.finish}]}).encode()
+
+    def fake(req, timeout):
+        budgets.append(json.loads(req.data)["max_tokens"])
+        return Resp(finishes.pop(0))
+
+    monkeypatch.setattr(L.urllib.request, "urlopen", fake)
+    finishes[:] = ["length", "stop"]
+    assert L.LLM(cfg).chat("code", "s", "u") == "text"
+    assert budgets == [3000, 6000]
+    finishes[:] = ["length", "length"]
+    with pytest.raises(L.LLMError, match="cut-off"):
+        L.LLM(cfg).chat("code", "s", "other")

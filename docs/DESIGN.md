@@ -197,6 +197,8 @@ Everything below was fixed in the factory's code, never by editing a generated p
 | model named a type `DurationParamType` and appended imports at file end | style rules in the ideation and implementation prompts |
 
 | a repair model appended a second copy of three statement sections | verbatim repeats of a section are dropped |
+| Nemotron often closes an edit with `=======` instead of `>>>>>>> REPLACE`, wasting a complete answer | parser accepts it where a block can end |
+| answers cut off at the token limit were parsed as if complete | retried with a larger budget, then the next model |
 | the local re-check scored correct patches 0.0 on macOS | tests the untouched repository skips on this OS are ignored there |
 
 Rejected ideas and failed builds are listed in `evidence/REPORT.md`.

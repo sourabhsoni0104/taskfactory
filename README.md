@@ -4,8 +4,9 @@
 
 Turns an open-source Python library into **verified coding tasks for AI agents**.
 
-taskfactory reads a pinned release of a library, invents features it does not have, and writes each one up as a [Harbor](https://pypi.org/project/harbor/) task: a
-problem statement, a Docker environment, a reference solution and hidden tests.
+taskfactory reads a pinned release of a library, invents features it does not have, and writes each one up as a
+[Harbor](https://pypi.org/project/harbor/) task: a problem statement, a Docker environment, a reference solution
+and hidden tests.
 
 Language models write the ideas, code and tests. They do not decide what ships. A task is kept only if
 executed checks prove that:
@@ -27,10 +28,11 @@ It is built to run on free-tier models, and the pipeline itself needs only the P
 ## Sample tasks
 
 <!-- samples -->
-| Task | Area | Hidden tests | Existing tests kept green | Mutants caught | Untouched repo | Reference solution |
-|---|---|---|---|---|---|---|
-| [ByteSize parameter type](tasks/click-byte-size/instruction.md) | param type | 14 | 2,435 | 37 of 40 | 0.0 | 1.0 |
-| [Add Result.output_lines property for structured output parsing](tasks/click-result-output-lines/instruction.md) | testing api | 14 | 2,435 | 3 of 3 | 0.0 | 1.0 |
+| Task | Library | Hidden tests | Existing tests kept green | Injected bugs caught | Untouched repo | Reference solution | Solved |
+|---|---|---|---|---|---|---|---|
+| [Split iterable when predicate changes](tasks/boltons-split-when-change/instruction.md) | boltons | 15 | 519 | 24 of 27 | 0.0 | 1.0 | 2 of 2 |
+| [ByteSize parameter type](tasks/click-byte-size/instruction.md) | click | 14 | 2,435 | 37 of 40 | 0.0 | 1.0 | 0 of 2 |
+| [Add Result.output_lines property for structured output parsing](tasks/click-result-output-lines/instruction.md) | click | 14 | 2,435 | 3 of 3 | 0.0 | 1.0 | 2 of 2 |
 
 "Solved" counts fresh attempts that saw only the statement: one answer each, no tools, no test feedback.
 Full numbers, including every rejected attempt, are in [evidence/REPORT.md](evidence/REPORT.md).
@@ -40,7 +42,7 @@ Full numbers, including every rejected attempt, are in [evidence/REPORT.md](evid
 ```mermaid
 flowchart TD
     A[Pin repository, check its suite is green] --> B[Model proposes features]
-    B --> C{New? Not in click,<br/>upstream or earlier runs}
+    B --> C{New? Not in the library,<br/>upstream or earlier runs}
     C -- no --> B
     C -- yes --> D[Models write statement,<br/>solution and hidden tests]
     D --> E{Tests fail without the patch,<br/>pass with it, suite green?}
